@@ -1,12 +1,12 @@
 # SunClub
 
-SunClub is our Cloud Computing final assignment.
+SunClub is a web application developed as the final assignment for the Cloud Computing course.
 
-Sunway University clubs run event registrations through Google Forms and Instagram posts, and take merch orders in WhatsApp groups full of payment screenshots. Students miss events because the information is scattered, and committees spend hours matching screenshots to names.
+Clubs at Sunway University currently manage event registrations through Google Forms and Instagram posts, and handle merchandise orders in WhatsApp groups filled with payment screenshots. As a result, students miss events because information is scattered across platforms, and committee members spend considerable time matching payment screenshots to names.
 
-SunClub puts clubs, events and merch in one website. Students see every club's events in one list, register in one tap and get a QR ticket. They can also pre-order club merch and upload their payment receipt. Committees publish events with a seat limit, and review each payment proof before approving or rejecting it. They check people in by scanning tickets and export attendee and order lists as CSV.
+SunClub addresses this by bringing clubs, events and merchandise together in a single website. Students can view upcoming events from every club in one list, register with a single tap and receive a QR ticket. They can also pre-order club merchandise and upload proof of payment. Committee members can publish events with a seat limit, review each payment proof before approving or rejecting it, check attendees in by scanning their tickets, and export attendee and order lists as CSV files.
 
-The app runs on Amazon EC2 behind an Application Load Balancer, stores data in Amazon RDS (MySQL 8.0) and files in a private Amazon S3 bucket.
+The application runs on Amazon EC2 behind an Application Load Balancer, stores data in Amazon RDS (MySQL 8.0) and stores files in a private Amazon S3 bucket.
 
 ## Tech stack
 
@@ -16,9 +16,9 @@ The app runs on Amazon EC2 behind an Application Load Balancer, stores data in A
 - AWS Systems Manager Parameter Store for secrets
 - pm2 as the process manager
 
-## Run it locally
+## Running locally
 
-You need Node.js 22 and Docker.
+Requirements: Node.js 22 and Docker.
 
 1. Start MySQL:
 
@@ -26,13 +26,13 @@ You need Node.js 22 and Docker.
 docker run -d --name sunclub-mysql -e MYSQL_ROOT_PASSWORD=devroot -e MYSQL_DATABASE=sunclub -p 3306:3306 mysql:8.0
 ```
 
-2. Create your settings file and fill it in. Use the database details above, an S3 bucket name, and the temporary keys from the Learner Lab "AWS Details" panel.
+2. Create the settings file and complete it with the database details above, an S3 bucket name, and the temporary credentials from the Learner Lab "AWS Details" panel.
 
 ```bash
 cp .env.example .env
 ```
 
-3. Install, load the demo data and start the app:
+3. Install the dependencies, load the demo data and start the application:
 
 ```bash
 npm install
@@ -46,11 +46,11 @@ npm run seed
 npm run dev
 ```
 
-4. Open http://localhost:3000.
+4. Open http://localhost:3000 in a browser.
 
 ## Demo accounts
 
-The password for every demo account is `sunclub123`.
+All demo accounts use the password `sunclub123`.
 
 | Account | Email |
 | --- | --- |
@@ -64,11 +64,11 @@ The password for every demo account is `sunclub123`.
 npm test
 ```
 
-The tests need MySQL and S3 as set in `.env`. They use a separate `sunclub_test` database.
+The tests require MySQL and S3 as configured in `.env`, and run against a separate `sunclub_test` database.
 
 ## Deployment
 
-Start command on each EC2 instance:
+Start command for each EC2 instance:
 
 ```bash
 npm ci --omit=dev && pm2 start ecosystem.config.js
@@ -89,7 +89,7 @@ Environment variables (set by the launch template user data):
 
 Parameter Store (SecureString): `/sunclub/db/username`, `/sunclub/db/password`, `/sunclub/jwt-secret`.
 
-S3 CORS rule, needed because browsers upload straight to S3:
+S3 CORS rule (required because browsers upload files directly to S3):
 
 ```json
 [
@@ -97,7 +97,7 @@ S3 CORS rule, needed because browsers upload straight to S3:
 ]
 ```
 
-The load balancer health check uses `GET /health`.
+The Application Load Balancer health check uses `GET /health`.
 
 ## Project structure
 
