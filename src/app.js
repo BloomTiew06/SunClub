@@ -96,7 +96,8 @@ function createApp() {
       ticketCode: codes.formatTicketCode,
       orderRef: codes.orderRef,
       icon,
-      initials: (n = '') => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?',
+      initials: (n = '') => (n.match(/\(([A-Za-z0-9&]{2,4})\)\s*$/) || [])[1]?.toUpperCase()
+        || n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?',
       greeting: (n = '') => (n.length <= 16 ? n : n.split(/\s+/)[0]),
       servedBy: `${instance.instanceId} in ${instance.az}`,
       requestId: req.id,

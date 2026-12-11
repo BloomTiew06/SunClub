@@ -70,9 +70,11 @@ All demo accounts use the password `sunclub123`.
 
 | Account | Email |
 | --- | --- |
-| Sunway Tech Club (STC) committee | stc@sunclub.test |
-| Sunway University Student Council (SUSC) committee | susc@sunclub.test |
+| Sunway Tech Club (STC) club account | stc@sunclub.test |
+| Sunway University Student Council (SUSC) club account | susc@sunclub.test |
 | Student | tiewyinger@student.sunclub.test |
+
+A club account is the club's own login. It opens on the club's dashboard and is the only account that can appoint or remove committee members, from the Committee page. Appointed members use their personal accounts: they keep the student view and also get a Manage link for the club.
 
 ## Tests
 

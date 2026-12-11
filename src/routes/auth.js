@@ -64,10 +64,10 @@ router.post('/api/auth/signup', async (req, res) => {
 });
 
 router.post('/api/auth/login', async (req, res) => {
-  const body = parse(z.object({ email, password: z.string().min(1).max(200) }), req.body);
+  const body = parse(z.object({ email, password: z.string().min(1).max(200), next: z.string().max(500).optional() }), req.body);
   const key = `${req.ip}|${body.email}`;
   if (limited(key)) throw new AppError(429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Wait 15 minutes and try again.');
-  const user = await db.one('SELECT id, name, email, role, password_hash FROM users WHERE email = ?', [body.email]);
+  const user = await db.one('SELECT id, name, email, role, club_id, password_hash FROM users WHERE email = ?', [body.email]);
   const ok = user ? await bcrypt.compare(body.password, user.password_hash) : await bcrypt.compare(body.password, DUMMY_HASH);
   if (!ok) {
     recordFailure(key);
@@ -81,7 +81,10 @@ router.post('/api/auth/login', async (req, res) => {
   }
   attempts.delete(key);
   setLoginCookie(res, user);
-  res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role } });
+  // A club account goes to its club's dashboard unless it was sent to log in from a specific page.
+  let redirect = safeNext(body.next);
+  if (user.role === 'club' && user.club_id && redirect === '/') redirect = `/manage/${user.club_id}`;
+  res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role }, redirect });
 });
 
 router.post('/api/auth/logout', (req, res) => {

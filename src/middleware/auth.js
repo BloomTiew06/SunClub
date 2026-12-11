@@ -40,7 +40,7 @@ async function loadUser(req, res, next) {
     return next();
   }
   try {
-    const user = await db.one('SELECT id, name, email, role FROM users WHERE id = ?', [claims.sub]);
+    const user = await db.one('SELECT id, name, email, role, club_id AS clubId FROM users WHERE id = ?', [claims.sub]);
     if (!user) {
       clearLoginCookie(res);
       return next();
@@ -53,7 +53,7 @@ async function loadUser(req, res, next) {
     if (!isDbDown(err)) return next(err);
     // Database unreachable: fall back to the signed token so /health/deep can still report it.
     logger.warn({ requestId: req.id, err: err.code }, 'user lookup failed; using token claims');
-    req.user = { id: claims.sub, role: claims.role, name: '', email: '', adminClubs: [], fromToken: true };
+    req.user = { id: claims.sub, role: claims.role, clubId: null, name: '', email: '', adminClubs: [], fromToken: true };
   }
   next();
 }
@@ -78,6 +78,12 @@ async function isClubAdmin(userId, clubId) {
   return Boolean(row);
 }
 
+// Who may appoint and remove a club's committee members: that club's own club account,
+// and the platform admin.
+function canAppoint(user, clubId) {
+  return Boolean(user) && ((user.role === 'club' && Number(user.clubId) === Number(clubId)) || user.role === 'platform_admin');
+}
+
 async function assertClubAdmin(user, clubId) {
   if (!user) throw new AppError(401, 'UNAUTHENTICATED', 'Log in to continue.');
   if (!(await isClubAdmin(user.id, clubId))) throw forbidden();
@@ -96,5 +102,5 @@ function requireClubAdmin(param = 'clubId') {
 }
 
 module.exports = {
-  COOKIE, setLoginCookie, clearLoginCookie, loadUser, requireAuth, requireRole, isClubAdmin, assertClubAdmin, requireClubAdmin,
+  COOKIE, setLoginCookie, clearLoginCookie, loadUser, requireAuth, requireRole, isClubAdmin, assertClubAdmin, requireClubAdmin, canAppoint,
 };

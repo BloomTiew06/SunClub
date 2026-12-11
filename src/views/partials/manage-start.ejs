@@ -18,6 +18,7 @@
         <a href="/manage/<%= club.id %>/merch" <%- active === 'merch' ? 'aria-current="page"' : '' %>>Merch</a>
         <a href="/manage/<%= club.id %>/orders" <%- active === 'orders' ? 'aria-current="page"' : '' %>>Orders<% if ((reviewCounts || {})[club.id]) { %><span class="count"><%= reviewCounts[club.id] %></span><% } %></a>
         <a href="/manage/<%= club.id %>/scanner" <%- active === 'scanner' ? 'aria-current="page"' : '' %>>Scanner</a>
+        <a href="/manage/<%= club.id %>/committee" <%- active === 'committee' ? 'aria-current="page"' : '' %>>Committee</a>
       </nav>
     <% } else { %>
       <div class="managing"><span>Signed in as</span><b>Platform admin</b></div>

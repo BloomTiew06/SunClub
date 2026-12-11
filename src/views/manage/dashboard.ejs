@@ -1,6 +1,6 @@
 <%- include('../partials/manage-start') %>
 <div class="main-head">
-  <div><h1>Dashboard</h1><p>Registrations and orders for <%= club.name %>.</p></div>
+  <div><h1><%= user.role === 'club' ? `Welcome, ${club.name}` : 'Dashboard' %></h1><p>Registrations and orders for <%= club.name %>.</p></div>
   <div class="actions"><a class="btn btn-blue btn-rect" href="/manage/<%= club.id %>/events/new"><%- icon('plus') %>New event</a><a class="btn btn-ghost btn-rect" href="/manage/<%= club.id %>/merch/new"><%- icon('plus') %>New merch</a></div>
 </div>
 

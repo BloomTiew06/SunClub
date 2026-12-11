@@ -25,7 +25,11 @@ INSERT INTO clubs (id, name, description, payment_info) VALUES
  (2, 'AWS Student Builder Group', 'Students learning to build on AWS together. Workshops, study jams and certification prep.', 'DuitNow to AWS SBG Sunway, 012-987 6543'),
  (3, 'GDGoC Sunway University', 'Google Developer Groups on Campus. Talks and build nights on Flutter, Firebase and Android.', NULL);
 
-INSERT INTO club_admins (user_id, club_id) VALUES (2, 1), (3, 2), (4, 3);
+-- A club account for the Art & Craft Club (id 41). Hannah (id 2) stays a personal committee member.
+INSERT INTO users (id, name, email, password_hash, role, club_id) VALUES
+ (41, 'Sunway Art & Craft Club', 'artclub@sunclub.test', '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'club', 1);
+
+INSERT INTO club_admins (user_id, club_id) VALUES (2, 1), (3, 2), (4, 3), (41, 1);
 
 INSERT INTO memberships (user_id, club_id) VALUES (5, 1), (5, 2), (6, 1), (7, 2), (8, 1), (9, 3), (10, 1);
 

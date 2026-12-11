@@ -87,6 +87,8 @@ p { margin: 0; }
 .brand-hi { font-size: 14px; color: var(--muted); }
 .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--yellow); border: 2px solid var(--navy); display: grid; place-items: center;
   font-weight: 800; font-size: 15px; color: var(--navy); text-decoration: none; }
+.avatar-club { border-radius: 12px; font-size: 13px; letter-spacing: .02em; }
+.account summary:has(.avatar-club) { border-radius: 12px; }
 .account { position: relative; }
 .account summary { list-style: none; cursor: pointer; border-radius: 50%; }
 .account summary::-webkit-details-marker { display: none; }

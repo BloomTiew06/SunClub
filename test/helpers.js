@@ -57,6 +57,7 @@ async function teardown() {
 
 const USERS = {
   admin: 'admin@sunclub.test',
+  artclub: 'artclub@sunclub.test',
   sacc: 'sacc@sunclub.test',
   aws: 'awsbuilders@sunclub.test',
   yinger: 'yinger@student.sunclub.test',

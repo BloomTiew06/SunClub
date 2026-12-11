@@ -15,8 +15,17 @@
         <% if (!c.admins.length) { %><p class="small muted">No admins yet.</p><% } %>
         <ul class="admin-list"><% c.admins.forEach(function (a) { %>
           <li><span><b style="font-weight:600"><%= a.name %></b> <span class="muted small"><%= a.email %></span></span>
-            <button class="link-btn small" type="button" data-action="/api/admin/clubs/<%= c.id %>/admins/<%= a.id %>" data-method="DELETE" data-reload data-confirm="Remove <%= a.name %> from <%= c.name %>'s committee?">Remove</button></li>
+            <% if (a.is_club_account) { %><span class="pill pill-collected">Club account</span><% } else { %>
+            <button class="link-btn small" type="button" data-action="/api/admin/clubs/<%= c.id %>/admins/<%= a.id %>" data-method="DELETE" data-reload data-confirm="Remove <%= a.name %> from <%= c.name %>'s committee?">Remove</button><% } %></li>
         <% }) %></ul>
+        <% if (!c.admins.some(function (a) { return a.is_club_account; })) { %>
+          <form class="inline-form" style="margin-bottom:10px" data-api="/api/admin/clubs/<%= c.id %>/account" data-method="POST" data-reload novalidate>
+            <label class="sr-only" for="account-<%= c.id %>">Email the club signed up with</label>
+            <input class="input" id="account-<%= c.id %>" name="email" type="email" placeholder="Club's own email, after it signs up">
+            <button class="btn btn-ghost btn-sm btn-rect" type="submit">Make club account</button>
+            <p class="form-error" data-error role="alert" style="width:100%"></p>
+          </form>
+        <% } %>
         <form class="inline-form" data-api="/api/admin/clubs/<%= c.id %>/admins" data-method="POST" data-reload novalidate>
           <label class="sr-only" for="admin-<%= c.id %>">Email of new committee member</label>
           <input class="input" id="admin-<%= c.id %>" name="email" type="email" placeholder="Add by email">

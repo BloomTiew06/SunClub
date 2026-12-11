@@ -3,7 +3,7 @@ const express = require('express');
 const db = require('../db');
 const { z, parse, idParam } = require('../lib/validate');
 const { AppError, notFound } = require('../lib/errors');
-const { requireAuth, assertClubAdmin, requireClubAdmin } = require('../middleware/auth');
+const { requireAuth, assertClubAdmin, requireClubAdmin, canAppoint } = require('../middleware/auth');
 const { normaliseCode, parseOrderRef, formatTicketCode, orderRef } = require('../lib/codes');
 const time = require('../lib/time');
 const events = require('../services/events');
@@ -15,7 +15,7 @@ router.get('/manage', requireAuth, (req, res) => {
   const first = req.user.adminClubs[0];
   if (first) return res.redirect(`/manage/${first.id}`);
   if (req.user.role === 'platform_admin') return res.redirect('/admin');
-  throw new AppError(403, 'FORBIDDEN', "You don't manage a club yet. Ask the platform admin to add you to your club's committee.");
+  throw new AppError(403, 'FORBIDDEN', "You don't manage a club yet. Ask your club's account to add you to its committee.");
 });
 
 // D1: registrations vs capacity per event; orders per item and status.
@@ -52,6 +52,51 @@ router.get('/manage/:clubId/events', requireAuth, requireClubAdmin(), async (req
     title: 'Events', club, active: 'events',
     upcoming: rows.filter((e) => e.start_time > now).reverse(), past: rows.filter((e) => e.start_time <= now),
   });
+});
+
+// Committee: everyone who can manage the club. Only the club account (or the platform admin) appoints and removes.
+router.get('/manage/:clubId/committee', requireAuth, requireClubAdmin(), async (req, res) => {
+  const club = await loadClub(idParam(req, 'clubId'));
+  if (!club) throw notFound();
+  const members = await db.query(
+    `SELECT u.id, u.name, u.email, (u.role = 'club' AND u.club_id = ca.club_id) AS is_club_account
+     FROM club_admins ca JOIN users u ON u.id = ca.user_id
+     WHERE ca.club_id = ? ORDER BY is_club_account DESC, u.name`, [club.id]);
+  res.render('manage/committee', { title: 'Committee', club, members, active: 'committee', canAppoint: canAppoint(req.user, club.id) });
+});
+
+router.post('/api/clubs/:id/committee', requireAuth, async (req, res) => {
+  const club = await loadClub(idParam(req));
+  if (!club) throw notFound('Club not found.');
+  await assertClubAdmin(req.user, club.id);
+  if (!canAppoint(req.user, club.id)) {
+    throw new AppError(403, 'FORBIDDEN', "Only the club's own account can appoint committee members.");
+  }
+  const { email } = parse(z.object({ email: z.string().trim().toLowerCase().email('enter a valid email address').max(255) }), req.body);
+  const user = await db.one('SELECT id, name, role FROM users WHERE email = ?', [email]);
+  if (!user) throw new AppError(404, 'USER_NOT_FOUND', 'No account uses that email. Ask them to sign up first, then add them.');
+  if (user.role === 'club') throw new AppError(400, 'CLUB_ACCOUNT', "That is another club's account. Add a person's own account instead.");
+  const r = await db.execute('INSERT IGNORE INTO club_admins (user_id, club_id) VALUES (?, ?)', [user.id, club.id]);
+  if (!r.affectedRows) throw new AppError(409, 'ALREADY_COMMITTEE', `${user.name} is already on the committee.`);
+  res.status(201).json({ member: { id: user.id, name: user.name } });
+});
+
+// The club account removes anyone except itself; any member may step down themselves.
+router.delete('/api/clubs/:id/committee/:userId', requireAuth, async (req, res) => {
+  const clubId = idParam(req);
+  const userId = idParam(req, 'userId');
+  await assertClubAdmin(req.user, clubId);
+  const self = Number(userId) === Number(req.user.id);
+  if (!self && !canAppoint(req.user, clubId)) {
+    throw new AppError(403, 'FORBIDDEN', "Only the club's own account can remove committee members.");
+  }
+  const target = await db.one('SELECT role, club_id FROM users WHERE id = ?', [userId]);
+  if (target && target.role === 'club' && Number(target.club_id) === Number(clubId)) {
+    throw new AppError(400, 'CLUB_ACCOUNT', "The club's own account always stays on the committee.");
+  }
+  const r = await db.execute('DELETE FROM club_admins WHERE club_id = ? AND user_id = ?', [clubId, userId]);
+  if (!r.affectedRows) throw notFound('That person is not on the committee.');
+  res.json({ ok: true, self });
 });
 
 // Scanner: open check-in for the next event (or the one that started most recently today).
