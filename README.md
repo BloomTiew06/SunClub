@@ -2,9 +2,7 @@
 
 SunClub is a web application developed as the final assignment for the Cloud Computing course.
 
-Clubs at Sunway University currently manage event registrations through Google Forms and Instagram posts, and handle merchandise orders in WhatsApp groups filled with payment screenshots. As a result, students miss events because information is scattered across platforms, and committee members spend considerable time matching payment screenshots to names.
-
-SunClub addresses this by bringing clubs, events and merchandise together in a single website. Students can view upcoming events from every club in one list, register with a single tap and receive a QR ticket. They can also pre-order club merchandise and upload proof of payment. Committee members can publish events with a seat limit, review each payment proof before approving or rejecting it, check attendees in by scanning their tickets, and export attendee and order lists as CSV files.
+SunClub brings Sunway University clubs, events and merchandise together in a single website. Students can view upcoming events from every club in one list, register with a single tap and receive a QR ticket. They can also pre-order club merchandise and upload proof of payment. Committee members can publish events with a seat limit, review payment proofs, check attendees in by scanning their tickets, and export attendee and order lists as CSV files.
 
 The application runs on Amazon EC2 behind an Application Load Balancer, stores data in Amazon RDS (MySQL 8.0) and stores files in a private Amazon S3 bucket.
 
