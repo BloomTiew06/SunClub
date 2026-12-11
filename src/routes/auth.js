@@ -71,6 +71,12 @@ router.post('/api/auth/login', async (req, res) => {
   const ok = user ? await bcrypt.compare(body.password, user.password_hash) : await bcrypt.compare(body.password, DUMMY_HASH);
   if (!ok) {
     recordFailure(key);
+    // Development only: print the real reason in the terminal. Never sent to the browser or logged in production.
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(user
+        ? `  Login failed for ${body.email}: the account exists but the password does not match.`
+        : `  Login failed: no account with the email ${body.email} in this database. Run "npm run seed" to add the demo accounts.`);
+    }
     throw new AppError(401, 'LOGIN_FAILED', 'Email or password is incorrect');
   }
   attempts.delete(key);

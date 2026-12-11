@@ -17,11 +17,28 @@ async function start() {
   server = app.listen(config.port, () => {
     logger.info({ port: config.port, instanceId: instance.instanceId, az: instance.az, env: config.env }, 'SunClub listening');
     // A plain, clickable link for local development. Production keeps JSON-only logs for CloudWatch.
-    if (!config.isProd) console.log(`\n  SunClub is running at http://localhost:${config.port}\n`);
+    if (!config.isProd) {
+      console.log(`\n  SunClub is running at http://localhost:${config.port}\n`);
+      devAccountCheck();
+    }
   });
   // Longer than the ALB's 60-second idle timeout, so the ALB always closes idle connections first.
   server.keepAliveTimeout = 65_000;
   server.headersTimeout = 66_000;
+}
+
+// Development only: say plainly when the database has no accounts, the usual reason logins fail locally.
+async function devAccountCheck() {
+  try {
+    const { n } = await db.one('SELECT COUNT(*) AS n FROM users');
+    if (Number(n) === 0) {
+      console.log(`  No accounts in database "${config.db.database}" yet. Stop the app, run "npm run seed", then start it again.\n`);
+    } else {
+      console.log(`  ${n} account(s) in database "${config.db.database}". Demo accounts use the password sunclub123.\n`);
+    }
+  } catch (err) {
+    console.log(`  Could not count accounts: ${err.message}\n`);
+  }
 }
 
 // Stop accepting connections, finish requests in progress, close the pool, exit. Force exit after 10 s.
