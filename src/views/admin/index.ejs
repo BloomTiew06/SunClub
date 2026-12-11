@@ -1,0 +1,48 @@
+<%- include('../partials/manage-start') %>
+<div class="main-head">
+  <div><h1>Clubs</h1><p><%= clubs.length %> clubs, <%= users %> accounts. Each committee manages only its own club.</p></div>
+  <div class="actions"><a class="btn btn-ghost btn-rect" href="/admin/health">System health</a></div>
+</div>
+<div class="split">
+  <div class="stack">
+    <% clubs.forEach(function (c) { %>
+      <section class="panel panel-pad">
+        <div class="club-card" style="margin-bottom:12px">
+          <%- include('../partials/club-logo', { c }) %>
+          <div style="flex:1;min-width:0"><a class="name" href="/clubs/<%= c.id %>"><%= c.name %></a><p class="desc"><%= c.description %></p><p class="facts"><%= c.members %> <%= c.members == 1 ? 'member' : 'members' %></p></div>
+        </div>
+        <p class="label">Committee</p>
+        <% if (!c.admins.length) { %><p class="small muted">No admins yet.</p><% } %>
+        <ul class="admin-list"><% c.admins.forEach(function (a) { %>
+          <li><span><b style="font-weight:600"><%= a.name %></b> <span class="muted small"><%= a.email %></span></span>
+            <button class="link-btn small" type="button" data-action="/api/admin/clubs/<%= c.id %>/admins/<%= a.id %>" data-method="DELETE" data-reload data-confirm="Remove <%= a.name %> from <%= c.name %>'s committee?">Remove</button></li>
+        <% }) %></ul>
+        <form class="inline-form" data-api="/api/admin/clubs/<%= c.id %>/admins" data-method="POST" data-reload novalidate>
+          <label class="sr-only" for="admin-<%= c.id %>">Email of new committee member</label>
+          <input class="input" id="admin-<%= c.id %>" name="email" type="email" placeholder="Add by email">
+          <button class="btn btn-ghost btn-sm btn-rect" type="submit">Add admin</button>
+          <p class="form-error" data-error role="alert" style="width:100%"></p>
+        </form>
+        <details style="margin-top:12px"><summary class="small" style="cursor:pointer;font-weight:700">Logo</summary>
+          <div style="margin-top:10px">
+          <%- include('../partials/upload', {
+            purpose: 'club_logo', recordId: c.id, confirmUrl: `/api/admin/clubs/${c.id}`, confirmMethod: 'PATCH', confirmField: 'logoKey',
+            types: 'image/png,image/jpeg,image/webp', max: 2 * 1024 * 1024, message: 'Upload a PNG, JPG or WebP image under 2 MB.',
+            label: c.logo_key ? 'Replace logo' : 'Upload a logo', hint: 'Square PNG, JPG or WebP, up to 2 MB' }) %>
+          </div>
+        </details>
+      </section>
+    <% }) %>
+  </div>
+  <section class="panel panel-pad review">
+    <h2 style="margin-bottom:12px">New club</h2>
+    <form data-api="/api/admin/clubs" data-method="POST" data-reload novalidate>
+      <div class="field"><label for="name">Name</label><input id="name" name="name" maxlength="120" required></div>
+      <div class="field"><label for="description">Description</label><textarea id="description" name="description" rows="3" maxlength="2000"></textarea></div>
+      <div class="field"><label for="paymentInfo">Payment details</label><input id="paymentInfo" name="paymentInfo" maxlength="255" placeholder="DuitNow to Club Name, 012-345 6789"></div>
+      <button class="btn btn-blue btn-rect" type="submit">Create club</button>
+      <p class="form-error" data-error role="alert"></p>
+    </form>
+  </section>
+</div>
+<%- include('../partials/manage-end', { scripts: ['/static/js/upload.js'] }) %>

@@ -1,0 +1,61 @@
+<%- include('../partials/head') %>
+<% const ref = orderRef(order.id);
+   const steps = [['awaiting_payment', 'Awaiting payment'], ['proof_sent', 'Proof sent'], ['approved', 'Approved'], ['collected', 'Collected']];
+   const order_ = { awaiting_payment: 0, rejected: 0, proof_sent: 1, approved: 2, collected: 3 };
+   const at = order_[stage];
+   const canUpload = isOwner && (stage === 'awaiting_payment' || stage === 'rejected' || stage === 'proof_sent'); %>
+<main class="shell" style="padding-bottom:<%= canUpload ? 140 : 40 %>px">
+  <div class="back-row"><a class="back" href="<%= isOwner ? '/me/orders' : `/manage/${order.club_id}/orders?item=${order.item_id}&order=${order.id}&show=all` %>" aria-label="Back"><%- icon('back') %></a><h1><%= isOwner ? 'Your order' : `Order ${ref}` %></h1></div>
+
+  <div class="card item-card">
+    <span class="item-thumb"><% if (order.image_key) { %><img src="/files/merch-photo/<%= order.item_id %>" alt=""><% } else { %><%- icon('bag') %><% } %></span>
+    <span><span class="ref"><%= ref %></span><span class="name" style="display:block"><%= order.item_name %></span>
+      <span class="small muted"><%= order.size ? `Size ${order.size}, ` : '' %>quantity <%= order.quantity %><%= isOwner ? '' : `, ${order.user_name}` %></span></span>
+    <span class="price"><%= rm(order.total) %></span>
+  </div>
+
+  <div class="card">
+    <ol class="steps" style="list-style:none;margin:0;padding:0">
+      <% steps.forEach(function ([key, label], i) { const cls = i < at || (stage === 'collected' && i === 3) ? 'done' : i === at ? 'current' : ''; %>
+        <li class="step <%= cls %>" <%- i === at ? 'aria-current="step"' : '' %>><span class="n"><% if (cls === 'done') { %><%- icon('check') %><% } else { %><%= i + 1 %><% } %></span><%= label %></li>
+      <% }) %>
+    </ol>
+  </div>
+
+  <% if (stage === 'rejected') { %>
+    <div class="result bad"><b>The committee couldn't match your payment</b>Their note: <%= order.reject_reason %><br>Upload a new receipt below and it goes back to them for review.</div>
+  <% } %>
+
+  <% if (stage === 'approved' || stage === 'collected') { %>
+    <div class="card pay">
+      <h2><%= stage === 'collected' ? 'Collected' : 'Payment approved' %></h2>
+      <p class="muted small"><%= stage === 'collected' ? `Picked up ${t.dateTime(order.collected_at)}.` : 'Show this code to the committee when you pick up your order.' %></p>
+      <div class="code-box"><b><%= ref %></b></div>
+    </div>
+  <% } else { %>
+    <div class="card pay">
+      <h2>Pay <%= rm2(order.total) %> by DuitNow</h2>
+      <p class="small">To <%= order.payment_info || "the club's account (ask the committee for the details)" %>. Put this in the reference so the committee can match it:</p>
+      <div class="code-box"><b><%= ref %></b><button class="copy" type="button" data-copy="<%= ref %>">Copy</button></div>
+      <p class="tiny muted">Orders close <%= t.day(order.open_until) %> <%= t.month(order.open_until) %>. Unpaid orders are cancelled after that.</p>
+    </div>
+  <% } %>
+
+  <% if (order.payment_proof_key) { %>
+    <p style="margin:4px 0 14px"><a href="/files/proof/<%= order.id %>" target="_blank" rel="noopener">View the receipt you uploaded</a><% if (stage === 'proof_sent') { %>. The committee will check it soon.<% } %></p>
+  <% } %>
+
+  <% if (canUpload) { %>
+    <%- include('../partials/upload', {
+      purpose: 'payment_proof', recordId: order.id, confirmUrl: `/api/orders/${order.id}/proof`,
+      types: 'image/jpeg,image/png,application/pdf', max: 5 * 1024 * 1024, message: 'Upload a JPG, PNG or PDF under 5 MB.',
+      label: order.payment_proof_key ? 'Replace your receipt' : 'Upload your receipt', hint: 'JPG, PNG or PDF, up to 5 MB', submit: '#submit-proof' }) %>
+  <% } %>
+  <% if (isAdmin && !isOwner) { %>
+    <a class="btn btn-ghost" href="/manage/<%= order.club_id %>/orders?item=<%= order.item_id %>&order=<%= order.id %>&show=all">Review in the orders queue</a>
+  <% } %>
+</main>
+<% if (canUpload) { %>
+  <div class="action-bar"><div class="action-bar-inner"><button class="btn btn-blue" id="submit-proof" type="button" disabled>Submit proof</button></div></div>
+<% } %>
+<%- include('../partials/foot', { scripts: ['/static/js/upload.js'] }) %>

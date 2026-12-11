@@ -1,0 +1,59 @@
+<%- include('../partials/head', { bodyClass: 'event-page', themeColor: '#2452DA' }) %>
+<% const left = Math.max(0, event.capacity - event.taken); const full = left === 0;
+   const closed = started || event.status !== 'published'; %>
+<header class="event-hero">
+  <a class="back" href="/" aria-label="Back to events"><%- icon('back') %></a>
+  <% if (event.poster_key) { %>
+    <img class="poster" src="/files/event-poster/<%= event.id %>" alt="Poster for <%= event.title %>">
+  <% } else { %>
+    <%- include('../partials/sunrise') %>
+  <% } %>
+</header>
+<main class="event-sheet">
+  <div class="event-sheet-inner">
+    <% if (event.status === 'draft') { %><div class="status-banner draft">Draft. Only your committee can see this page until it is published.</div><% } %>
+    <% if (event.status === 'cancelled') { %><div class="status-banner cancelled">This event was cancelled by the club.</div><% } %>
+    <div class="event-head">
+      <div class="cal" aria-hidden="true"><div class="m"><%= t.month(event.start_time) %></div><div class="d"><%= t.day(event.start_time) %></div><div class="w"><%= t.weekday(event.start_time) %></div></div>
+      <div>
+        <a class="event-club" href="/clubs/<%= event.club_id %>"><%= event.club_name %></a>
+        <h1><%= event.title %></h1>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><%- icon('clock') %><b><%= t.time(event.start_time) %></b><span><%= t.date(event.start_time) %></span></div>
+      <div class="tile"><%- icon('pin') %><b><%= event.venue %></b><span>Sunway University</span></div>
+    </div>
+    <% if (event.description) { %><p class="event-desc"><%= event.description %></p><% } %>
+
+    <div class="seats-head"><b><%= full ? 'Full' : `${left} ${left === 1 ? 'seat' : 'seats'} left` %></b><span class="small muted">of <%= event.capacity %> seats</span></div>
+    <% if (event.capacity <= 60) { %>
+      <div class="dots" role="img" aria-label="<%= event.taken %> of <%= event.capacity %> seats taken">
+        <% for (let i = 0; i < event.capacity; i++) { %><span class="dot <%= i < event.taken ? '' : 'open' %>"></span><% } %>
+      </div>
+      <div class="legend"><span><i></i>Taken</span><span><i class="open"></i>Open</span></div>
+    <% } else { %>
+      <div class="bar" role="img" aria-label="<%= event.taken %> of <%= event.capacity %> seats taken"><span style="width:<%= Math.min(100, Math.round(event.taken / event.capacity * 100)) %>%"></span></div>
+    <% } %>
+    <% if (canManage) { %><p style="margin-top:20px"><a class="btn btn-ghost btn-sm" href="/manage/events/<%= event.id %>">Manage this event</a></p><% } %>
+    <%- include('../partials/served') %>
+  </div>
+</main>
+<div class="action-bar">
+  <div class="action-bar-inner" style="position:relative">
+    <div class="price"><b>Free</b><span><%= closed ? 'Registration closed' : `Closes at ${t.time(event.start_time)}` %></span></div>
+    <% if (mine) { %>
+      <a class="btn btn-sun" href="/tickets/<%= mine.id %>">View your ticket</a>
+    <% } else if (closed) { %>
+      <button class="btn btn-sun" disabled><%= event.status === 'cancelled' ? 'Cancelled' : 'Registration closed' %></button>
+    <% } else if (full) { %>
+      <button class="btn btn-sun" disabled>This event is full</button>
+    <% } else if (!user) { %>
+      <a class="btn btn-sun" href="/login?next=<%= encodeURIComponent(path) %>">Log in to register</a>
+    <% } else { %>
+      <button class="btn btn-sun" type="button" data-action="/api/events/<%= event.id %>/registration" data-method="POST" data-go="registration.url" data-busy="Registering…">Register</button>
+    <% } %>
+    <p class="form-error" data-error role="alert"></p>
+  </div>
+</div>
+<%- include('../partials/foot') %>

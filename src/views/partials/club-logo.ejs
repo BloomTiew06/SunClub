@@ -1,0 +1,1 @@
+<span class="club-logo <%= locals.size || '' %>"><% if (c.logo_key) { %><img src="/files/club-logo/<%= c.id %>" alt=""><% } else { %><%= c.name.split(/\s+/).filter(w => /^[A-Za-z]/.test(w) && !['and','of','the'].includes(w.toLowerCase())).slice(0, 2).map(w => w[0]).join('').toUpperCase() %><% } %></span>

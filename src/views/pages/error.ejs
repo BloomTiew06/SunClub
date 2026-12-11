@@ -1,0 +1,10 @@
+<%- include('../partials/head') %>
+<main class="error-page">
+  <a class="brand" href="/"><span class="brand-mark"><%- include('../partials/sun-mark') %></span><span class="brand-name">SunClub</span></a>
+  <p class="code" style="margin-top:40px"><%= status %></p>
+  <h1><%= status === 404 ? 'Not found' : status === 403 ? 'Not allowed' : status === 503 ? 'Temporarily unavailable' : 'Something went wrong' %></h1>
+  <p><%= message %></p>
+  <p class="ref">Reference <%= requestId %></p>
+  <a class="btn btn-blue" href="/">Back to events</a>
+</main>
+<%- include('../partials/foot') %>

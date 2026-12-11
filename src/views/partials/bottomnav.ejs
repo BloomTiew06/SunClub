@@ -1,0 +1,6 @@
+<nav class="bottom-nav" aria-label="Main">
+  <a href="/" <%- locals.nav === 'events' ? 'aria-current="page"' : '' %>><%- icon('calendar') %><span class="label">Events</span><span class="sr-only"><%= locals.nav === 'events' ? '' : 'Events' %></span></a>
+  <a href="/clubs" <%- locals.nav === 'clubs' ? 'aria-current="page"' : '' %>><%- icon('people') %><span class="label">Clubs</span><span class="sr-only"><%= locals.nav === 'clubs' ? '' : 'Clubs' %></span></a>
+  <a href="/me/tickets" <%- locals.nav === 'tickets' ? 'aria-current="page"' : '' %>><%- icon('ticket') %><span class="label">Tickets</span><span class="sr-only"><%= locals.nav === 'tickets' ? '' : 'Tickets' %></span></a>
+  <a href="/me/orders" <%- locals.nav === 'orders' ? 'aria-current="page"' : '' %>><%- icon('bag') %><span class="label">Orders</span><span class="sr-only"><%= locals.nav === 'orders' ? '' : 'Orders' %></span></a>
+</nav>

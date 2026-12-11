@@ -1,0 +1,46 @@
+<%- include('../partials/manage-start') %>
+<div class="main-head">
+  <div><h1>Dashboard</h1><p>Registrations and orders for <%= club.name %>.</p></div>
+  <div class="actions"><a class="btn btn-blue btn-rect" href="/manage/<%= club.id %>/events/new"><%- icon('plus') %>New event</a><a class="btn btn-ghost btn-rect" href="/manage/<%= club.id %>/merch/new"><%- icon('plus') %>New merch</a></div>
+</div>
+
+<section class="panel" style="margin-bottom:16px">
+  <div class="panel-pad" style="padding-bottom:4px"><h2>Events</h2></div>
+  <% if (!eventRows.length) { %><p class="panel-pad muted">No events in the last 30 days or coming up. <a href="/manage/<%= club.id %>/events/new">Create one</a>.</p><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Event</th><th>Status</th><th>Registered</th><th class="num">Checked in</th></tr></thead>
+    <tbody>
+    <% eventRows.forEach(function (e) { const taken = Number(e.taken || 0); %>
+      <tr class="clickable"><td><a class="row-link" href="/manage/events/<%= e.id %>"><%= e.title %></a><small><%= t.dateTime(e.start_time) %></small></td>
+        <td><span class="pill pill-<%= e.status %>"><%= e.status[0].toUpperCase() + e.status.slice(1) %></span></td>
+        <td><div class="meter"><div class="bar"><span style="width:<%= Math.min(100, Math.round(taken / e.capacity * 100)) %>%"></span></div><b><%= taken %> / <%= e.capacity %></b></div></td>
+        <td class="num"><%= Number(e.checked_in || 0) %></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div><% } %>
+</section>
+
+<section class="panel">
+  <div class="panel-pad" style="padding-bottom:4px"><h2>Merch orders</h2></div>
+  <% if (!itemRows.length) { %><p class="panel-pad muted">No merch listed. <a href="/manage/<%= club.id %>/merch/new">Add an item</a>.</p><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Item</th><th class="num">Awaiting payment</th><th class="num">Waiting for review</th><th class="num">Approved</th><th class="num">Collected</th><th class="num">Rejected</th><th class="num">Approved total</th></tr></thead>
+    <tbody>
+    <% itemRows.forEach(function (m) { %>
+      <tr class="clickable"><td><a class="row-link" href="/manage/<%= club.id %>/orders?item=<%= m.id %>"><%= m.name %></a><small><%= rm(m.price) %> each, <%= m.open_until > new Date() ? 'closes' : 'closed' %> <%= t.date(m.open_until) %></small></td>
+        <td class="num"><%= Number(m.awaiting_payment || 0) %></td><td class="num"><b><%= Number(m.review || 0) %></b></td><td class="num"><%= Number(m.approved || 0) %></td>
+        <td class="num"><%= Number(m.collected || 0) %></td><td class="num"><%= Number(m.rejected || 0) %></td><td class="num"><%= rm2(m.revenue) %></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div><% } %>
+</section>
+
+<section class="panel panel-pad" style="margin-top:16px;max-width:720px">
+  <h2 style="margin-bottom:12px">Payment details</h2>
+  <form data-api="/api/clubs/<%= club.id %>" data-method="PATCH" data-reload novalidate>
+    <div class="field"><label for="paymentInfo">Where students pay for merch</label><input id="paymentInfo" name="paymentInfo" maxlength="255" value="<%= club.payment_info || '' %>" placeholder="DuitNow to Club Name, 012-345 6789"><p class="hint">Shown on every order with the order reference.</p></div>
+    <button class="btn btn-ghost btn-rect" type="submit">Save payment details</button>
+    <p class="form-error" data-error role="alert"></p>
+  </form>
+</section>
+<%- include('../partials/manage-end') %>

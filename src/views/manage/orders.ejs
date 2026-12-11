@@ -1,0 +1,92 @@
+<%- include('../partials/manage-start') %>
+<% const labels = { review: 'Proof submitted', payment: 'Awaiting payment', approved: 'Approved', rejected: 'Rejected', collected: 'Collected' };
+   const q = (show, order) => `/manage/${club.id}/orders?item=${item ? item.id : ''}&show=${show}${order ? `&order=${order}` : ''}`; %>
+<div class="main-head">
+  <div>
+    <h1>Orders</h1>
+    <p><% if (item) { %><%= item.name %>, <%= rm(item.price) %> each. Orders <%= item.open_until > new Date() ? 'close' : 'closed' %> <%= t.day(item.open_until) %> <%= t.month(item.open_until) %>.<% } else { %>No merch listed yet.<% } %></p>
+  </div>
+  <% if (item) { %>
+  <div class="actions">
+    <% if (items.length > 1) { %>
+      <label class="sr-only" for="item-switch">Item</label>
+      <select id="item-switch" class="input" style="min-height:48px;width:auto;border-radius:12px" data-nav-select>
+        <% items.forEach(function (i) { %><option value="/manage/<%= club.id %>/orders?item=<%= i.id %>" <%= i.id === item.id ? 'selected' : '' %>><%= i.name %></option><% }) %>
+      </select>
+    <% } %>
+    <a class="btn btn-ghost btn-rect" href="/api/merch/<%= item.id %>/orders.csv"><%- icon('download') %>Export CSV</a>
+  </div>
+  <% } %>
+</div>
+
+<% if (!item) { %>
+  <div class="panel panel-pad"><p class="muted">Add a merch item to start taking orders. <a href="/manage/<%= club.id %>/merch/new">New item</a></p></div>
+<% } else { %>
+<div class="stats">
+  <a class="stat" href="<%= q('review') %>" <%- filter === 'review' ? 'aria-current="true"' : '' %>><span>Waiting for review</span><b><%= counts.review %></b></a>
+  <a class="stat" href="<%= q('payment') %>" <%- filter === 'payment' ? 'aria-current="true"' : '' %>><span>Awaiting payment</span><b><%= counts.payment %></b></a>
+  <a class="stat" href="<%= q('approved') %>" <%- filter === 'approved' ? 'aria-current="true"' : '' %>><span>Approved</span><b><%= counts.approvedTotal %></b></a>
+  <a class="stat" href="<%= q('collected') %>" <%- filter === 'collected' ? 'aria-current="true"' : '' %>><span>Collected</span><b><%= counts.collected %></b></a>
+</div>
+<div class="filter-bar small">
+  <span class="muted">Showing</span>
+  <% [['review','Waiting for review'],['payment','Awaiting payment'],['approved','Approved'],['collected','Collected'],['rejected','Rejected'],['all','All orders']].forEach(function ([k, l]) { %>
+    <a class="tab" style="padding:6px 14px;font-size:14px" href="<%= q(k) %>" <%- filter === k ? 'aria-current="page"' : '' %>><%= l %><%= k === 'rejected' && counts.rejected ? ` (${counts.rejected})` : '' %></a>
+  <% }) %>
+</div>
+
+<div class="split">
+  <section class="panel">
+    <% if (!rows.length) { %>
+      <p class="panel-pad muted"><%= filter === 'review' ? 'No proofs waiting. New uploads appear here.' : 'No orders here.' %></p>
+    <% } else { %>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Order</th><th>Student</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody><% rows.forEach(function (o) { %>
+        <tr class="clickable <%= selected && selected.id === o.id ? 'selected' : '' %>">
+          <td><a class="row-link" href="<%= q(filter, o.id) %>" <%- selected && selected.id === o.id ? 'aria-current="true"' : '' %>><%= orderRef(o.id) %></a></td>
+          <td><b style="font-weight:600"><%= o.user_name %></b><small><%= t.relative(o.created_at) %></small></td>
+          <td><%= o.quantity %><%= o.size ? ` (${o.size})` : '' %></td>
+          <td><%= rm(o.total) %></td>
+          <td><span class="pill pill-<%= o.bucket %>"><%= labels[o.bucket] %></span></td>
+        </tr>
+      <% }) %></tbody>
+    </table></div>
+    <% } %>
+  </section>
+
+  <% if (selected) { const s = selected; const isPdf = s.payment_proof_key && s.payment_proof_key.endsWith('.pdf'); %>
+  <aside class="panel review" aria-label="Order <%= orderRef(s.id) %>">
+    <div class="review-head"><b><%= orderRef(s.id) %></b><span><%= s.user_name %></span></div>
+    <div class="proof-box">
+      <% if (!s.payment_proof_key) { %>
+        <div class="proof-empty"><%- icon('image') %>No payment proof yet</div>
+      <% } else if (isPdf) { %>
+        <iframe src="/files/proof/<%= s.id %>" title="Payment proof for <%= orderRef(s.id) %>"></iframe>
+      <% } else { %>
+        <img src="/files/proof/<%= s.id %>" alt="Payment proof for <%= orderRef(s.id) %>">
+      <% } %>
+    </div>
+    <% if (s.payment_proof_key) { %><p class="tiny muted" style="margin:-6px 0 12px">Private file, opened through a link that expires in 5 minutes. <a href="/files/proof/<%= s.id %>" target="_blank" rel="noopener">Open in a new tab</a></p><% } %>
+    <div class="kv">
+      <div><span>Amount due</span><b><%= rm(s.total) %></b></div>
+      <div><span>Reference to look for</span><b><%= orderRef(s.id) %></b></div>
+    </div>
+    <% if (s.bucket === 'rejected') { %><div class="result bad small"><b>Rejected</b><%= s.reject_reason %></div><% } %>
+    <% if (s.bucket === 'collected') { %><div class="result ok small"><b>Collected</b><%= t.dateTime(s.collected_at) %></div><% } %>
+    <% if (s.bucket === 'review' || s.bucket === 'payment' || (s.bucket === 'approved')) { %>
+      <form data-api="/api/orders/<%= s.id %>/reject" data-method="POST" data-reload novalidate id="reject-form">
+        <div class="field" style="margin-bottom:0"><label for="reason">Reason, if you reject</label>
+          <textarea id="reason" name="reason" class="input" rows="2" maxlength="255" placeholder="Amount doesn't match, reference missing, image unreadable"></textarea></div>
+        <p class="form-error" data-error role="alert"></p>
+      </form>
+      <div class="btns">
+        <button class="btn btn-blue btn-rect" type="button" data-action="/api/orders/<%= s.id %>/approve" data-method="POST" data-reload <%= !s.payment_proof_key || s.bucket === 'approved' ? 'disabled' : '' %>><%= s.bucket === 'approved' ? 'Approved' : 'Approve' %></button>
+        <button class="btn btn-danger btn-rect" type="submit" form="reject-form">Reject</button>
+      </div>
+    <% } %>
+  </aside>
+  <% } %>
+</div>
+<% } %>
+<%- include('../partials/manage-end') %>

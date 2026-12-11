@@ -1,0 +1,13 @@
+<%# Presigned upload: choose a file, the browser posts it straight to S3, then the confirm route saves the key. %>
+<div class="uploader" data-upload data-purpose="<%= purpose %>" data-record-id="<%= recordId %>"
+  data-confirm-url="<%= confirmUrl %>" data-confirm-method="<%= locals.confirmMethod || 'POST' %>" data-confirm-field="<%= locals.confirmField || 'key' %>"
+  data-types="<%= types %>" data-max="<%= max %>" data-message="<%= message %>" <% if (locals.submit) { %>data-submit="<%= submit %>"<% } %>>
+  <label class="dropzone">
+    <input type="file" accept="<%= types %>">
+    <span class="drop-icon"><%- icon('upload') %></span>
+    <span><b data-label><%= label %></b><span data-sub><%= hint %></span></span>
+  </label>
+  <div class="progress" hidden><span></span></div>
+  <div class="upload-preview" hidden></div>
+  <p class="form-error" data-error role="alert"></p>
+</div>

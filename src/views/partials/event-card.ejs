@@ -1,0 +1,9 @@
+<% const left = e.capacity - e.taken; const full = left <= 0; %>
+<a class="stub-card <%= full ? 'is-full' : '' %>" href="/events/<%= e.id %>">
+  <div class="stub-date"><span class="wd"><%= t.weekday(e.start_time) %></span><span class="dd"><%= t.day(e.start_time) %></span><span class="mm"><%= t.month(e.start_time) %></span></div>
+  <div class="stub-body">
+    <div class="stub-club"><%= e.club_name %></div>
+    <div class="stub-title"><%= e.title %></div>
+    <div class="stub-meta"><span><%= t.time(e.start_time) %>, <%= e.venue %></span><% if (full) { %><span class="tag">Full</span><% } else { %><b><%= left %> left</b><% } %></div>
+  </div>
+</a>

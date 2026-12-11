@@ -1,0 +1,26 @@
+<%- include('../partials/head') %>
+<main class="shell">
+  <%- include('../partials/topbar') %>
+  <h1 class="page-title">Clubs</h1>
+  <% if (!clubs.length) { %><div class="empty"><b>No clubs yet</b>The platform admin adds clubs.</div><% } %>
+  <% clubs.forEach(function (c) { %>
+    <div class="card club-card">
+      <%- include('../partials/club-logo', { c }) %>
+      <div style="flex:1;min-width:0">
+        <a class="name" href="/clubs/<%= c.id %>"><%= c.name %></a>
+        <p class="desc"><%= c.description %></p>
+        <p class="facts"><%= c.members %> <%= c.members == 1 ? 'member' : 'members' %>, <%= c.upcoming %> upcoming <%= c.upcoming == 1 ? 'event' : 'events' %></p>
+      </div>
+      <% if (user) { %>
+        <% if (mine.has(c.id)) { %>
+          <button class="btn btn-ghost btn-sm" type="button" data-action="/api/clubs/<%= c.id %>/membership" data-method="DELETE" data-reload aria-label="Leave <%= c.name %>">Joined</button>
+        <% } else { %>
+          <button class="btn btn-blue btn-sm" type="button" data-action="/api/clubs/<%= c.id %>/membership" data-method="POST" data-reload>Join</button>
+        <% } %>
+      <% } %>
+    </div>
+  <% }) %>
+  <%- include('../partials/served') %>
+</main>
+<%- include('../partials/bottomnav', { nav: 'clubs' }) %>
+<%- include('../partials/foot') %>

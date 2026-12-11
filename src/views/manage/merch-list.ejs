@@ -1,0 +1,17 @@
+<%- include('../partials/manage-start') %>
+<div class="main-head">
+  <div><h1>Merch</h1><p>Students pre-order, pay by bank transfer and upload a receipt for you to review.</p></div>
+  <div class="actions"><a class="btn btn-blue btn-rect" href="/manage/<%= club.id %>/merch/new"><%- icon('plus') %>New item</a></div>
+</div>
+<section class="panel">
+  <% if (!items.length) { %><p class="panel-pad muted">No merch yet. <a href="/manage/<%= club.id %>/merch/new">Add your first item</a>.</p><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Item</th><th>Price</th><th>Sizes</th><th>Orders close</th><th class="num">Orders</th><th></th></tr></thead>
+    <tbody><% items.forEach(function (m) { %>
+      <tr><td><a class="row-link" style="position:static" href="/manage/merch/<%= m.id %>"><%= m.name %></a></td><td><%= rm(m.price) %></td><td><%= m.sizes ? m.sizes.split(',').join(', ') : 'One size' %></td>
+        <td><%= t.dateTime(m.open_until) %><% if (m.open_until <= new Date()) { %> <span class="tag">Closed</span><% } %></td><td class="num"><%= m.orders %></td>
+        <td class="num"><a class="btn btn-ghost btn-sm" href="/manage/<%= club.id %>/orders?item=<%= m.id %>">Orders</a></td></tr>
+    <% }) %></tbody>
+  </table></div><% } %>
+</section>
+<%- include('../partials/manage-end') %>

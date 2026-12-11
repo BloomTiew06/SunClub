@@ -1,0 +1,29 @@
+<%- include('../partials/head', { bodyClass: 'checkin on-dark', themeColor: '#152A3F' }) %>
+<main class="shell" data-scanner data-club-id="<%= event.club_id %>" data-event-id="<%= event.id %>">
+  <div class="back-row"><a class="back" href="/manage/events/<%= event.id %>" aria-label="Back to event"><%- icon('back') %></a>
+    <div><h1>Check-in</h1><p class="sub"><%= event.title %></p></div></div>
+  <div class="progress-row"><b><span data-checked><%= checked %></span> of <span data-total><%= event.taken %></span> checked in</b><span>Starts <%= t.time(event.start_time) %>, <%= t.date(event.start_time) %></span></div>
+  <div class="yellow-bar"><span data-bar style="width:<%= event.taken ? Math.round(checked / event.taken * 100) : 0 %>%"></span></div>
+
+  <div class="viewfinder">
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <div id="reader"></div>
+    <p class="hint" data-hint>Point the camera at a ticket</p>
+  </div>
+  <div style="text-align:center;margin-top:-16px;margin-bottom:16px">
+    <button class="btn btn-sun btn-sm" type="button" data-start-camera>Start camera</button>
+    <label class="btn btn-sun btn-sm" data-photo hidden>Scan a photo of the ticket<input type="file" accept="image/*" capture="environment" class="sr-only"></label>
+    <p class="sub tiny" data-camera-note style="margin-top:8px" hidden></p>
+  </div>
+
+  <div class="scan-result" data-result hidden aria-live="polite">
+    <p class="k" data-k></p><p class="n" data-n></p><p class="d" data-d></p>
+  </div>
+  <button class="btn btn-outline-dark" type="button" data-next hidden>Scan next ticket</button>
+  <form class="manual" data-manual novalidate>
+    <label class="sr-only" for="code">Ticket or pickup code</label>
+    <input id="code" name="code" placeholder="Type a ticket or pickup code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button class="btn btn-sun" type="submit">Check</button>
+  </form>
+</main>
+<%- include('../partials/foot', { scripts: ['/vendor/html5-qrcode.min.js', '/static/js/scanner.js'] }) %>

@@ -1,0 +1,36 @@
+<%- include('head', { themeColor: '#152A3F' }) %>
+<div class="manage">
+  <aside class="side on-dark">
+    <a class="brand" href="/"><%- include('sun-mark') %><span class="brand-name">SunClub</span></a>
+    <% if (locals.club) { %>
+      <div class="managing">
+        <span>Managing</span>
+        <% if (user.adminClubs.length > 1) { %>
+          <label class="sr-only" for="club-switch">Switch club</label>
+          <select id="club-switch" data-nav-select>
+            <% user.adminClubs.forEach(function (c) { %><option value="/manage/<%= c.id %>" <%= c.id === club.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+          </select>
+        <% } else { %><b><%= club.name %></b><% } %>
+      </div>
+      <nav aria-label="Club management">
+        <a href="/manage/<%= club.id %>" <%- active === 'dashboard' ? 'aria-current="page"' : '' %>>Dashboard</a>
+        <a href="/manage/<%= club.id %>/events" <%- active === 'events' ? 'aria-current="page"' : '' %>>Events</a>
+        <a href="/manage/<%= club.id %>/merch" <%- active === 'merch' ? 'aria-current="page"' : '' %>>Merch</a>
+        <a href="/manage/<%= club.id %>/orders" <%- active === 'orders' ? 'aria-current="page"' : '' %>>Orders<% if ((reviewCounts || {})[club.id]) { %><span class="count"><%= reviewCounts[club.id] %></span><% } %></a>
+        <a href="/manage/<%= club.id %>/scanner" <%- active === 'scanner' ? 'aria-current="page"' : '' %>>Scanner</a>
+      </nav>
+    <% } else { %>
+      <div class="managing"><span>Signed in as</span><b>Platform admin</b></div>
+      <nav aria-label="Platform admin">
+        <a href="/admin" <%- active === 'clubs' ? 'aria-current="page"' : '' %>>Clubs</a>
+        <a href="/admin/health" <%- active === 'health' ? 'aria-current="page"' : '' %>>System health</a>
+      </nav>
+    <% } %>
+    <div class="side-foot">
+      <a href="/">Student view</a>
+      <% if (user.role === 'platform_admin' && locals.club) { %><a href="/admin">Platform admin</a><% } %>
+      <button type="button" data-logout>Log out</button>
+      <span>Served by <%= servedBy %></span>
+    </div>
+  </aside>
+  <main class="main">

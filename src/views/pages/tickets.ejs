@@ -1,0 +1,33 @@
+<%- include('../partials/head') %>
+<main class="shell">
+  <%- include('../partials/topbar') %>
+  <h1 class="page-title">Your tickets</h1>
+  <% if (!upcoming.length && !past.length) { %>
+    <div class="empty"><b>No tickets yet</b>Register for an event and your QR ticket appears here.<a class="btn btn-blue" href="/">Find an event</a></div>
+  <% } %>
+  <% upcoming.forEach(function (r) { %>
+    <a class="stub-card" href="/tickets/<%= r.id %>">
+      <div class="stub-date"><span class="wd"><%= t.weekday(r.start_time) %></span><span class="dd"><%= t.day(r.start_time) %></span><span class="mm"><%= t.month(r.start_time) %></span></div>
+      <div class="stub-body">
+        <div class="stub-club"><%= r.club_name %></div>
+        <div class="stub-title"><%= r.title %></div>
+        <div class="stub-meta"><span><%= t.time(r.start_time) %>, <%= r.venue %></span><% if (r.event_status === 'cancelled') { %><span class="pill pill-cancelled">Cancelled</span><% } else { %><b><%= ticketCode(r.ticket_code) %></b><% } %></div>
+      </div>
+    </a>
+  <% }) %>
+  <% if (past.length) { %>
+    <h2 class="section-title">Past</h2>
+    <% past.forEach(function (r) { %>
+      <a class="stub-card is-full" href="/tickets/<%= r.id %>">
+        <div class="stub-date"><span class="wd"><%= t.weekday(r.start_time) %></span><span class="dd"><%= t.day(r.start_time) %></span><span class="mm"><%= t.month(r.start_time) %></span></div>
+        <div class="stub-body">
+          <div class="stub-club"><%= r.club_name %></div>
+          <div class="stub-title"><%= r.title %></div>
+          <div class="stub-meta"><span><%= r.venue %></span><span class="tag"><%= r.checked_in_at ? 'Attended' : 'Ended' %></span></div>
+        </div>
+      </a>
+    <% }) %>
+  <% } %>
+</main>
+<%- include('../partials/bottomnav', { nav: 'tickets' }) %>
+<%- include('../partials/foot') %>

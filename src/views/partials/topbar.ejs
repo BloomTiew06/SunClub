@@ -1,0 +1,21 @@
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark"><%- include('sun-mark') %></span>
+    <span><span class="brand-name">SunClub</span><% if (user && user.name) { %><span class="brand-hi" style="display:block">Hi, <%= greeting(user.name) %></span><% } %></span>
+  </a>
+  <% if (user) { %>
+  <details class="account">
+    <summary aria-label="Account menu"><span class="avatar"><%= initials(user.name) %></span></summary>
+    <div class="account-menu">
+      <div class="who"><b><%= user.name %></b><span class="tiny muted"><%= user.email %></span></div>
+      <a href="/me/tickets"><%- icon('ticket') %>My tickets</a>
+      <a href="/me/orders"><%- icon('bag') %>My orders</a>
+      <% if (user.adminClubs && user.adminClubs.length) { %><a href="/manage"><%- icon('home') %>Manage <%= user.adminClubs.length === 1 ? user.adminClubs[0].name : 'my clubs' %></a><% } %>
+      <% if (user.role === 'platform_admin') { %><a href="/admin"><%- icon('people') %>Platform admin</a><% } %>
+      <button type="button" data-logout><%- icon('logout') %>Log out</button>
+    </div>
+  </details>
+  <% } else { %>
+  <a class="btn btn-ghost btn-sm" href="/login?next=<%= encodeURIComponent(path) %>">Log in</a>
+  <% } %>
+</header>

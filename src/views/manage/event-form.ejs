@@ -1,0 +1,63 @@
+<%- include('../partials/manage-start') %>
+<div class="main-head">
+  <div>
+    <h1><%= event ? event.title : 'New event' %></h1>
+    <p><% if (event) { %><span class="pill pill-<%= event.status %>"><%= event.status[0].toUpperCase() + event.status.slice(1) %></span>&nbsp; <%= event.taken %> of <%= event.capacity %> registered<% } else { %>It starts as a draft. Add a poster and publish when it's ready.<% } %></p>
+  </div>
+  <% if (event) { %>
+  <div class="actions">
+    <a class="btn btn-ghost btn-rect" href="/events/<%= event.id %>">View as a student</a>
+    <% if (event.status === 'draft') { %>
+      <button class="btn btn-blue btn-rect" type="button" data-action="/api/events/<%= event.id %>" data-method="PATCH" data-body='{"status":"published"}' data-reload>Publish</button>
+    <% } else if (event.status === 'published') { %>
+      <a class="btn btn-ghost btn-rect" href="/manage/events/<%= event.id %>/checkin"><%- icon('scan') %>Check-in</a>
+      <button class="btn btn-danger btn-rect" type="button" data-action="/api/events/<%= event.id %>" data-method="PATCH" data-body='{"status":"cancelled"}' data-reload
+        data-confirm="Cancel this event? Students with tickets will see it as cancelled.">Cancel event</button>
+    <% } %>
+  </div>
+  <% } %>
+</div>
+<p class="form-error" data-error role="alert" style="margin-bottom:12px"></p>
+
+<div class="split">
+  <section class="panel panel-pad">
+    <form <% if (event) { %>data-api="/api/events/<%= event.id %>" data-method="PATCH" data-reload<% } else { %>data-api="/api/clubs/<%= club.id %>/events" data-method="POST" data-go-template="/manage/events/{event.id}"<% } %> novalidate>
+      <div class="field"><label for="title">Title</label><input id="title" name="title" maxlength="150" required value="<%= event ? event.title : '' %>"></div>
+      <div class="field"><label for="description">Description</label><textarea id="description" name="description" maxlength="5000" rows="5"><%= event ? event.description : '' %></textarea></div>
+      <div class="field"><label for="venue">Venue</label><input id="venue" name="venue" maxlength="150" required value="<%= event ? event.venue : '' %>" placeholder="Art Room, Level 3"></div>
+      <div class="grid-2">
+        <div class="field"><label for="startTime">Starts (Malaysia time)</label><input id="startTime" name="startTime" type="datetime-local" required value="<%= event ? t.toLocalInput(event.start_time) : '' %>"></div>
+        <div class="field"><label for="capacity">Capacity</label><input id="capacity" name="capacity" type="number" min="1" max="2000" required value="<%= event ? event.capacity : 30 %>"><p class="hint">Registration closes when it is full or the event starts.</p></div>
+      </div>
+      <button class="btn btn-blue btn-rect" type="submit"><%= event ? 'Save changes' : 'Create draft' %></button>
+      <p class="form-error" data-error role="alert"></p>
+    </form>
+  </section>
+
+  <% if (event) { %>
+  <div class="stack">
+    <section class="panel panel-pad">
+      <h2 style="margin-bottom:12px">Poster</h2>
+      <div class="poster-preview"><% if (event.poster_key) { %><img src="/files/event-poster/<%= event.id %>" alt="Current poster"><% } else { %>No poster yet<% } %></div>
+      <%- include('../partials/upload', {
+        purpose: 'event_poster', recordId: event.id, confirmUrl: `/api/events/${event.id}`, confirmMethod: 'PATCH', confirmField: 'posterKey',
+        types: 'image/png,image/jpeg,image/webp', max: 5 * 1024 * 1024, message: 'Upload a PNG, JPG or WebP image under 5 MB.',
+        label: event.poster_key ? 'Replace poster' : 'Upload a poster', hint: 'PNG, JPG or WebP, up to 5 MB' }) %>
+    </section>
+    <section class="panel">
+      <div class="panel-pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:8px">
+        <h2>Attendees (<%= attendees.length %>)</h2>
+        <% if (attendees.length) { %><a class="btn btn-ghost btn-sm" href="/api/events/<%= event.id %>/attendees.csv"><%- icon('download') %>Export CSV</a><% } %>
+      </div>
+      <% if (!attendees.length) { %><p class="panel-pad muted" style="padding-top:0">No one has registered yet.</p><% } else { %>
+      <div class="table-wrap" style="max-height:420px;overflow:auto"><table class="table">
+        <thead><tr><th>Name</th><th>Ticket</th><th>Checked in</th></tr></thead>
+        <tbody><% attendees.forEach(function (a) { %>
+          <tr><td><%= a.name %><small><%= a.email %></small></td><td><a class="code" href="/tickets/<%= a.id %>"><%= ticketCode(a.ticket_code) %></a></td><td><%= a.checked_in_at ? t.time(a.checked_in_at) : '' %></td></tr>
+        <% }) %></tbody>
+      </table></div><% } %>
+    </section>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/manage-end', { scripts: ['/static/js/upload.js'] }) %>

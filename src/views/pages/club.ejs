@@ -1,0 +1,38 @@
+<%- include('../partials/head') %>
+<main class="shell">
+  <div class="back-row"><a class="back" href="/clubs" aria-label="Back to clubs"><%- icon('back') %></a></div>
+  <div class="club-hero">
+    <%- include('../partials/club-logo', { c: club, size: 'lg' }) %>
+    <div><h1><%= club.name %></h1><p class="small muted"><%= club.members %> <%= club.members == 1 ? 'member' : 'members' %></p></div>
+  </div>
+  <% if (club.description) { %><p style="margin-bottom:16px"><%= club.description %></p><% } %>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <% if (!user) { %>
+      <a class="btn btn-blue" href="/login?next=<%= encodeURIComponent(path) %>">Log in to join</a>
+    <% } else if (member) { %>
+      <button class="btn btn-ghost" type="button" data-action="/api/clubs/<%= club.id %>/membership" data-method="DELETE" data-reload data-confirm="Leave <%= club.name %>?">Leave club</button>
+    <% } else { %>
+      <button class="btn btn-blue" type="button" data-action="/api/clubs/<%= club.id %>/membership" data-method="POST" data-reload>Join club</button>
+    <% } %>
+    <% if (canManage) { %><a class="btn btn-ghost" href="/manage/<%= club.id %>">Manage club</a><% } %>
+  </div>
+  <p class="form-error" data-error role="alert"></p>
+
+  <h2 class="section-title">Upcoming events</h2>
+  <% if (!list.length) { %><div class="empty">No upcoming events from this club right now.</div><% } %>
+  <% list.forEach(function (e) { %><%- include('../partials/event-card', { e }) %><% }) %>
+
+  <% if (merch.length) { %>
+    <h2 class="section-title">Merch</h2>
+    <% merch.forEach(function (m) { %>
+      <a class="card item-card" href="/merch/<%= m.id %>" style="text-decoration:none;color:inherit">
+        <span class="item-thumb"><% if (m.image_key) { %><img src="/files/merch-photo/<%= m.id %>" alt=""><% } else { %><%- icon('bag') %><% } %></span>
+        <span><span class="name" style="display:block"><%= m.name %></span><span class="small muted">Orders close <%= t.date(m.open_until) %></span></span>
+        <span class="price"><%= rm(m.price) %></span>
+      </a>
+    <% }) %>
+  <% } %>
+  <%- include('../partials/served') %>
+</main>
+<%- include('../partials/bottomnav', { nav: 'clubs' }) %>
+<%- include('../partials/foot') %>

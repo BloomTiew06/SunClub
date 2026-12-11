@@ -1,0 +1,30 @@
+<%- include('../partials/manage-start') %>
+<div class="main-head">
+  <div><h1><%= item ? item.name : 'New merch item' %></h1><p><%= item ? `Orders close ${t.dateTime(item.open_until)}.` : 'Add the photo after saving.' %></p></div>
+  <% if (item) { %><div class="actions"><a class="btn btn-ghost btn-rect" href="/merch/<%= item.id %>">View as a student</a><a class="btn btn-blue btn-rect" href="/manage/<%= club.id %>/orders?item=<%= item.id %>">Review orders</a></div><% } %>
+</div>
+<div class="split">
+  <section class="panel panel-pad">
+    <form <% if (item) { %>data-api="/api/merch/<%= item.id %>" data-method="PATCH" data-reload<% } else { %>data-api="/api/clubs/<%= club.id %>/merch" data-method="POST" data-go-template="/manage/merch/{item.id}"<% } %> novalidate>
+      <div class="field"><label for="name">Name</label><input id="name" name="name" maxlength="120" required value="<%= item ? item.name : '' %>" placeholder="Club tote bag"></div>
+      <div class="grid-2">
+        <div class="field"><label for="price">Price (RM)</label><input id="price" name="price" type="number" min="0.01" step="0.01" required value="<%= item ? Number(item.price).toFixed(2) : '' %>"><p class="hint">Can't change once someone has ordered.</p></div>
+        <div class="field"><label for="sizes">Sizes</label><input id="sizes" name="sizes" maxlength="100" value="<%= item && item.sizes ? item.sizes : '' %>" placeholder="S,M,L,XL"><p class="hint">Separate with commas. Leave empty for one size.</p></div>
+      </div>
+      <div class="field"><label for="openUntil">Orders close (Malaysia time)</label><input id="openUntil" name="openUntil" type="datetime-local" required value="<%= item ? t.toLocalInput(item.open_until) : '' %>"></div>
+      <button class="btn btn-blue btn-rect" type="submit"><%= item ? 'Save changes' : 'Create item' %></button>
+      <p class="form-error" data-error role="alert"></p>
+    </form>
+  </section>
+  <% if (item) { %>
+  <section class="panel panel-pad">
+    <h2 style="margin-bottom:12px">Photo</h2>
+    <div class="poster-preview" style="aspect-ratio:4/3"><% if (item.image_key) { %><img src="/files/merch-photo/<%= item.id %>" alt="Current photo"><% } else { %>No photo yet<% } %></div>
+    <%- include('../partials/upload', {
+      purpose: 'merch_photo', recordId: item.id, confirmUrl: `/api/merch/${item.id}`, confirmMethod: 'PATCH', confirmField: 'imageKey',
+      types: 'image/png,image/jpeg,image/webp', max: 5 * 1024 * 1024, message: 'Upload a PNG, JPG or WebP image under 5 MB.',
+      label: item.image_key ? 'Replace photo' : 'Upload a photo', hint: 'PNG, JPG or WebP, up to 5 MB' }) %>
+  </section>
+  <% } %>
+</div>
+<%- include('../partials/manage-end', { scripts: ['/static/js/upload.js'] }) %>

@@ -1,0 +1,22 @@
+<%- include('../partials/head', { themeColor: '#2452DA' }) %>
+<div class="auth">
+  <section class="auth-sky">
+    <%- include('../partials/sunrise') %>
+    <div class="inner">
+      <a class="brand" href="/" style="color:#fff"><span class="brand-mark"><%- include('../partials/sun-mark') %></span><span class="brand-name">SunClub</span></a>
+      <h1>Welcome back</h1>
+      <p>Your tickets, orders and clubs, all in one place.</p>
+    </div>
+  </section>
+  <main class="auth-body">
+    <form class="auth-card" data-api="/api/auth/login" data-method="POST" data-redirect="<%= next %>" novalidate>
+      <% if (expired) { %><div class="alert alert-info">Your login expired after 24 hours. Log in again to carry on.</div><% } %>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required autofocus></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-blue btn-block" type="submit">Log in</button>
+      <p class="form-error" data-error role="alert"></p>
+      <p class="auth-switch">New to SunClub? <a href="/signup?next=<%= encodeURIComponent(next) %>">Create an account</a></p>
+    </form>
+  </main>
+</div>
+<%- include('../partials/foot') %>

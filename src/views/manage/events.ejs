@@ -1,0 +1,30 @@
+<%- include('../partials/manage-start') %>
+<div class="main-head">
+  <div><h1>Events</h1><p>Drafts stay hidden from students until you publish them.</p></div>
+  <div class="actions"><a class="btn btn-blue btn-rect" href="/manage/<%= club.id %>/events/new"><%- icon('plus') %>New event</a></div>
+</div>
+<% function table(rows) { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Event</th><th>Venue</th><th>Status</th><th>Registered</th><th></th></tr></thead>
+    <tbody>
+    <% rows.forEach(function (e) { %>
+      <tr><td><a class="row-link" href="/manage/events/<%= e.id %>" style="position:static"><%= e.title %></a><small><%= t.dateTime(e.start_time) %></small></td>
+        <td><%= e.venue %></td>
+        <td><span class="pill pill-<%= e.status %>"><%= e.status[0].toUpperCase() + e.status.slice(1) %></span></td>
+        <td><div class="meter"><div class="bar"><span style="width:<%= Math.min(100, Math.round(e.taken / e.capacity * 100)) %>%"></span></div><b><%= e.taken %> / <%= e.capacity %></b></div></td>
+        <td class="num"><% if (e.status === 'published') { %><a class="btn btn-ghost btn-sm" href="/manage/events/<%= e.id %>/checkin">Check-in</a><% } %></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+<% } %>
+<section class="panel" style="margin-bottom:16px">
+  <div class="panel-pad" style="padding-bottom:4px"><h2>Upcoming</h2></div>
+  <% if (!upcoming.length) { %><p class="panel-pad muted">Nothing coming up. <a href="/manage/<%= club.id %>/events/new">Create an event</a>.</p><% } else { table(upcoming) } %>
+</section>
+<% if (past.length) { %>
+<section class="panel">
+  <div class="panel-pad" style="padding-bottom:4px"><h2>Past</h2></div>
+  <% table(past) %>
+</section>
+<% } %>
+<%- include('../partials/manage-end') %>

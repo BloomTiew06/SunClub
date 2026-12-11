@@ -1,0 +1,15 @@
+<%- include('../partials/manage-start') %>
+<div class="main-head">
+  <div><h1>System health</h1><p>Checked <%= t.dateTime(result.checkedAt) %> by <%= result.instanceId %> in <%= result.az %>. Up <%= Math.floor(result.uptimeSeconds / 60) %> min.</p></div>
+  <div class="actions"><a class="btn btn-blue btn-rect" href="/admin/health">Check again</a><a class="btn btn-ghost btn-rect" href="/health/deep">Raw JSON</a></div>
+</div>
+<section class="panel" style="max-width:720px">
+  <% [['Database (RDS MySQL)', result.checks.database], ['File storage (S3)', result.checks.storage]].forEach(function ([name, c]) { %>
+    <div class="health-row">
+      <div><b><%= name %></b><p class="small muted"><%= c.ok ? `Answered in ${c.ms} ms` : `${c.error}: ${c.message}` %></p></div>
+      <span class="<%= c.ok ? 'health-ok' : 'health-bad' %>"><%= c.ok ? 'Working' : 'Failing' %></span>
+    </div>
+  <% }) %>
+  <div class="health-row"><div><b>Load balancer check</b><p class="small muted">GET /health answers without touching the database.</p></div><span class="health-ok">Working</span></div>
+</section>
+<%- include('../partials/manage-end') %>

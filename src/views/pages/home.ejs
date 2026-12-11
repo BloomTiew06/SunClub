@@ -1,0 +1,47 @@
+<%- include('../partials/head') %>
+<main class="shell">
+  <%- include('../partials/topbar') %>
+  <h1 class="page-title"><%= tab === 'week' ? 'This week at Sunway' : tab === 'mine' ? 'From your clubs' : 'Everything coming up' %></h1>
+  <nav class="tabs" aria-label="Filter events">
+    <a class="tab" href="/" <%- tab === 'week' ? 'aria-current="page"' : '' %>>This week</a>
+    <a class="tab" href="/?tab=mine" <%- tab === 'mine' ? 'aria-current="page"' : '' %>>My clubs</a>
+    <a class="tab" href="/?tab=all" <%- tab === 'all' ? 'aria-current="page"' : '' %>>All upcoming</a>
+  </nav>
+
+  <% if (!list.length) { %>
+    <div class="empty">
+      <% if (tab === 'mine' && !user) { %>
+        <b>Log in to see your clubs' events</b>Join clubs to collect their events here.
+        <a class="btn btn-blue" href="/login?next=%2F%3Ftab%3Dmine">Log in</a>
+      <% } else if (tab === 'mine') { %>
+        <b>Nothing from your clubs yet</b>Join a few clubs and their events show up here.
+        <a class="btn btn-blue" href="/clubs">Browse clubs</a>
+      <% } else if (tab === 'week') { %>
+        <b>No more events this week</b>See what's coming up after that.
+        <a class="btn btn-blue" href="/?tab=all">All upcoming</a>
+      <% } else { %>
+        <b>No upcoming events</b>Check back soon. Clubs publish new events every week.
+      <% } %>
+    </div>
+  <% } else { const f = list[0]; const fLeft = f.capacity - f.taken; %>
+    <a class="feature on-dark" href="/events/<%= f.id %>">
+      <%- include('../partials/sunburst') %>
+      <div class="feature-when"><%= t.date(f.start_time) %> at <%= t.time(f.start_time) %></div>
+      <div class="feature-club"><%= f.club_name %></div>
+      <h2><%= f.title %></h2>
+      <div class="feature-foot"><span><%= f.venue %></span><span class="seats-pill <%= fLeft <= 0 ? 'full' : '' %>"><%= fLeft <= 0 ? 'Full' : `${fLeft} ${fLeft === 1 ? 'seat' : 'seats'} left` %></span></div>
+    </a>
+    <% list.slice(1).forEach(function (e) { %><%- include('../partials/event-card', { e }) %><% }) %>
+  <% } %>
+
+  <% merch.forEach(function (m) { %>
+    <a class="promo" href="/merch/<%= m.id %>">
+      <span class="promo-icon"><%- icon('bag') %></span>
+      <span class="promo-text"><b><%= m.name %> pre-order</b><span><%= rm(m.price) %>, orders close <%= t.day(m.open_until) %> <%= t.month(m.open_until) %></span></span>
+      <%- icon('chevron') %>
+    </a>
+  <% }) %>
+  <%- include('../partials/served') %>
+</main>
+<%- include('../partials/bottomnav', { nav: 'events' }) %>
+<%- include('../partials/foot') %>
