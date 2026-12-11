@@ -14,6 +14,24 @@ The application runs on Amazon EC2 behind an Application Load Balancer, stores d
 - AWS Systems Manager Parameter Store for secrets
 - pm2 as the process manager
 
+## Running in GitHub Codespaces
+
+This option requires no local installation.
+
+1. On the repository page, select **Code**, then **Codespaces**, then **Create codespace on main**. The codespace starts MySQL 8.0, creates `.env` and installs the dependencies automatically.
+2. In `.env`, set `S3_BUCKET` and the temporary credentials from the Learner Lab "AWS Details" panel.
+3. Load the demo data and start the application:
+
+```bash
+npm run seed
+```
+
+```bash
+npm run dev
+```
+
+4. Open the forwarded port 3000 when Codespaces prompts to open it in a browser.
+
 ## Running locally
 
 Requirements: Node.js 22 and Docker.

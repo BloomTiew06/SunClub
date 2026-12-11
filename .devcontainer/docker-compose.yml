@@ -1,0 +1,21 @@
+# Development environment for GitHub Codespaces (or VS Code Dev Containers):
+# a Node.js 22 container plus MySQL 8.0, sharing one network so the app reaches MySQL at 127.0.0.1:3306.
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/javascript-node:22
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    network_mode: service:db
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: devroot
+      MYSQL_DATABASE: sunclub
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:
