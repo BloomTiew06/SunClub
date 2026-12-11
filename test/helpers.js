@@ -26,7 +26,7 @@ async function setup() {
   await require('../src/migrate').migrate();
   const conn = await mysql.createConnection(connectionOptions({ multipleStatements: true }));
   await conn.query("SET time_zone = '+00:00'");
-  await conn.query(fs.readFileSync(path.join(__dirname, '..', 'db', 'seed.sql'), 'utf8'));
+  await conn.query(fs.readFileSync(path.join(__dirname, 'fixtures.sql'), 'utf8'));
   await conn.end();
   if (config.s3Endpoint) {
     const { CreateBucketCommand } = require('@aws-sdk/client-s3');

@@ -62,13 +62,13 @@ async function main() {
     const s3 = require('../src/s3');
     try {
       const [orders] = await conn.query(
-        'SELECT o.id, o.total, u.name FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id IN (1042, 1047, 1051, 1053, 1058, 1060)');
+        'SELECT o.id, o.total, u.name FROM orders o JOIN users u ON u.id = o.user_id WHERE o.item_id = 1');
       for (const o of orders) {
         const key = `payments/${o.id}/${crypto.randomUUID()}.pdf`;
         await s3.put(key, receiptPdf(`SC${o.id}`, `RM ${Number(o.total).toFixed(2)}`, o.name), 'application/pdf');
         await conn.query('UPDATE orders SET payment_proof_key = ? WHERE id = ?', [key, o.id]);
       }
-      console.log(`Uploaded ${orders.length} sample payment proofs to S3.`);
+      console.log(`Uploaded ${orders.length} sample payment proof(s) to S3.`);
     } catch (err) {
       console.log(`Skipped sample payment proofs (S3 not reachable: ${err.name}).`);
     }
