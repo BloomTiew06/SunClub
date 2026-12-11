@@ -16,6 +16,8 @@ async function start() {
   const app = createApp();
   server = app.listen(config.port, () => {
     logger.info({ port: config.port, instanceId: instance.instanceId, az: instance.az, env: config.env }, 'SunClub listening');
+    // A plain, clickable link for local development. Production keeps JSON-only logs for CloudWatch.
+    if (!config.isProd) console.log(`\n  SunClub is running at http://localhost:${config.port}\n`);
   });
   // Longer than the ALB's 60-second idle timeout, so the ALB always closes idle connections first.
   server.keepAliveTimeout = 65_000;
