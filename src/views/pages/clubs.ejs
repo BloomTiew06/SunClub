@@ -1,8 +1,9 @@
 <%- include('../partials/head') %>
 <main class="shell">
-  <%- include('../partials/topbar') %>
+  <%- include('../partials/topbar', { nav: 'clubs' }) %>
   <h1 class="page-title">Clubs</h1>
   <% if (!clubs.length) { %><div class="empty"><b>No clubs yet</b>The platform admin adds clubs.</div><% } %>
+  <div class="card-grid">
   <% clubs.forEach(function (c) { %>
     <div class="card club-card">
       <%- include('../partials/club-logo', { c }) %>
@@ -20,6 +21,7 @@
       <% } %>
     </div>
   <% }) %>
+  </div>
   <%- include('../partials/served') %>
 </main>
 <%- include('../partials/bottomnav', { nav: 'clubs' }) %>

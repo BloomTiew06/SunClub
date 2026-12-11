@@ -1,12 +1,17 @@
 <%- include('../partials/head') %>
 <main class="shell">
-  <%- include('../partials/topbar') %>
+  <%- include('../partials/topbar', { nav: 'events' }) %>
+  <div class="title-row">
   <h1 class="page-title"><%= tab === 'week' ? 'This week at Sunway' : tab === 'mine' ? 'From your clubs' : 'Everything coming up' %></h1>
   <nav class="tabs" aria-label="Filter events">
     <a class="tab" href="/" <%- tab === 'week' ? 'aria-current="page"' : '' %>>This week</a>
     <a class="tab" href="/?tab=mine" <%- tab === 'mine' ? 'aria-current="page"' : '' %>>My clubs</a>
     <a class="tab" href="/?tab=all" <%- tab === 'all' ? 'aria-current="page"' : '' %>>All upcoming</a>
   </nav>
+  </div>
+
+  <div class="home-layout <%= merch.length ? 'has-aside' : '' %>">
+  <section class="home-events" aria-label="Events">
 
   <% if (!list.length) { %>
     <div class="empty">
@@ -31,9 +36,13 @@
       <h2><%= f.title %></h2>
       <div class="feature-foot"><span><%= f.venue %></span><span class="seats-pill <%= fLeft <= 0 ? 'full' : '' %>"><%= fLeft <= 0 ? 'Full' : `${fLeft} ${fLeft === 1 ? 'seat' : 'seats'} left` %></span></div>
     </a>
-    <% list.slice(1).forEach(function (e) { %><%- include('../partials/event-card', { e }) %><% }) %>
+    <div class="card-grid"><% list.slice(1).forEach(function (e) { %><%- include('../partials/event-card', { e }) %><% }) %></div>
   <% } %>
+  </section>
 
+  <% if (merch.length) { %>
+  <aside class="home-aside" aria-label="Merch pre-orders">
+  <h2 class="section-title desk-only">Merch pre-orders</h2>
   <% merch.forEach(function (m) { %>
     <a class="promo" href="/merch/<%= m.id %>">
       <span class="promo-icon"><%- icon('bag') %></span>
@@ -41,6 +50,9 @@
       <%- icon('chevron') %>
     </a>
   <% }) %>
+  </aside>
+  <% } %>
+  </div>
   <%- include('../partials/served') %>
 </main>
 <%- include('../partials/bottomnav', { nav: 'events' }) %>

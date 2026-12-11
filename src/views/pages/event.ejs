@@ -13,6 +13,8 @@
   <div class="event-sheet-inner">
     <% if (event.status === 'draft') { %><div class="status-banner draft">Draft. Only your committee can see this page until it is published.</div><% } %>
     <% if (event.status === 'cancelled') { %><div class="status-banner cancelled">This event was cancelled by the club.</div><% } %>
+    <div class="event-layout">
+    <div class="event-main">
     <div class="event-head">
       <div class="cal" aria-hidden="true"><div class="m"><%= t.month(event.start_time) %></div><div class="d"><%= t.day(event.start_time) %></div><div class="w"><%= t.weekday(event.start_time) %></div></div>
       <div>
@@ -25,6 +27,9 @@
       <div class="tile"><%- icon('pin') %><b><%= event.venue %></b><span>Sunway University</span></div>
     </div>
     <% if (event.description) { %><p class="event-desc"><%= event.description %></p><% } %>
+    </div>
+
+    <aside class="event-side">
 
     <div class="seats-head"><b><%= full ? 'Full' : `${left} ${left === 1 ? 'seat' : 'seats'} left` %></b><span class="small muted">of <%= event.capacity %> seats</span></div>
     <% if (event.capacity <= 60) { %>
@@ -36,9 +41,6 @@
       <div class="bar" role="img" aria-label="<%= event.taken %> of <%= event.capacity %> seats taken"><span style="width:<%= Math.min(100, Math.round(event.taken / event.capacity * 100)) %>%"></span></div>
     <% } %>
     <% if (canManage) { %><p style="margin-top:20px"><a class="btn btn-ghost btn-sm" href="/manage/events/<%= event.id %>">Manage this event</a></p><% } %>
-    <%- include('../partials/served') %>
-  </div>
-</main>
 <div class="action-bar">
   <div class="action-bar-inner" style="position:relative">
     <div class="price"><b>Free</b><span><%= closed ? 'Registration closed' : `Closes at ${t.time(event.start_time)}` %></span></div>
@@ -56,4 +58,9 @@
     <p class="form-error" data-error role="alert"></p>
   </div>
 </div>
+    </aside>
+    </div>
+    <%- include('../partials/served') %>
+  </div>
+</main>
 <%- include('../partials/foot') %>

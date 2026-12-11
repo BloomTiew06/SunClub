@@ -1,10 +1,11 @@
 <%- include('../partials/head') %>
 <main class="shell">
-  <%- include('../partials/topbar') %>
+  <%- include('../partials/topbar', { nav: 'tickets' }) %>
   <h1 class="page-title">Your tickets</h1>
   <% if (!upcoming.length && !past.length) { %>
     <div class="empty"><b>No tickets yet</b>Register for an event and your QR ticket appears here.<a class="btn btn-blue" href="/">Find an event</a></div>
   <% } %>
+  <div class="card-grid">
   <% upcoming.forEach(function (r) { %>
     <a class="stub-card" href="/tickets/<%= r.id %>">
       <div class="stub-date"><span class="wd"><%= t.weekday(r.start_time) %></span><span class="dd"><%= t.day(r.start_time) %></span><span class="mm"><%= t.month(r.start_time) %></span></div>
@@ -15,8 +16,10 @@
       </div>
     </a>
   <% }) %>
+  </div>
   <% if (past.length) { %>
     <h2 class="section-title">Past</h2>
+    <div class="card-grid">
     <% past.forEach(function (r) { %>
       <a class="stub-card is-full" href="/tickets/<%= r.id %>">
         <div class="stub-date"><span class="wd"><%= t.weekday(r.start_time) %></span><span class="dd"><%= t.day(r.start_time) %></span><span class="mm"><%= t.month(r.start_time) %></span></div>
@@ -27,6 +30,7 @@
         </div>
       </a>
     <% }) %>
+    </div>
   <% } %>
 </main>
 <%- include('../partials/bottomnav', { nav: 'tickets' }) %>

@@ -1,10 +1,11 @@
 <%- include('../partials/head') %>
 <main class="shell">
-  <%- include('../partials/topbar') %>
+  <%- include('../partials/topbar', { nav: 'orders' }) %>
   <h1 class="page-title">Your orders</h1>
   <% if (!rows.length) { %>
     <div class="empty"><b>No orders yet</b>Club merch you pre-order shows up here.<a class="btn btn-blue" href="/clubs">Browse clubs</a></div>
   <% } %>
+  <div class="card-grid">
   <% rows.forEach(function (o) { const s = stage(o); %>
     <a class="card order-row" href="/orders/<%= o.id %>">
       <span class="item-thumb" style="width:52px;height:52px"><% if (o.image_key) { %><img src="/files/merch-photo/<%= o.item_id %>" alt=""><% } else { %><%- icon('bag') %><% } %></span>
@@ -12,6 +13,7 @@
       <span class="pill pill-<%= s %>"><%= stageLabel[s] %></span>
     </a>
   <% }) %>
+  </div>
 </main>
 <%- include('../partials/bottomnav', { nav: 'orders' }) %>
 <%- include('../partials/foot') %>

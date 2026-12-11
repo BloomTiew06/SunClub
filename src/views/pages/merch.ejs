@@ -1,7 +1,10 @@
 <%- include('../partials/head') %>
 <main class="shell">
+  <%- include('../partials/topbar', { nav: 'orders', deskOnly: true }) %>
   <div class="back-row"><a class="back" href="/clubs/<%= item.club_id %>" aria-label="Back to <%= item.club_name %>"><%- icon('back') %></a><h1>Merch</h1></div>
+  <div class="merch-layout">
   <div class="merch-hero"><% if (item.image_key) { %><img src="/files/merch-photo/<%= item.id %>" alt="<%= item.name %>"><% } else { %><%- icon('bag') %><% } %></div>
+  <div class="merch-info">
   <a class="event-club" href="/clubs/<%= item.club_id %>"><%= item.club_name %></a>
   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:2px 0 4px">
     <h2 class="display" style="font-size:28px"><%= item.name %></h2>
@@ -41,6 +44,8 @@
     <% } %>
   <% } %>
   <% if (canManage) { %><p style="margin-top:8px"><a class="btn btn-ghost btn-sm" href="/manage/merch/<%= item.id %>">Edit item</a></p><% } %>
+  </div>
+  </div>
   <%- include('../partials/served') %>
 </main>
 <%- include('../partials/bottomnav', { nav: 'orders' }) %>

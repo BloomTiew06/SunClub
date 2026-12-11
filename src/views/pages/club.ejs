@@ -1,5 +1,6 @@
 <%- include('../partials/head') %>
 <main class="shell">
+  <%- include('../partials/topbar', { nav: 'clubs', deskOnly: true }) %>
   <div class="back-row"><a class="back" href="/clubs" aria-label="Back to clubs"><%- icon('back') %></a></div>
   <div class="club-hero">
     <%- include('../partials/club-logo', { c: club, size: 'lg' }) %>
@@ -18,11 +19,15 @@
   </div>
   <p class="form-error" data-error role="alert"></p>
 
+  <div class="split-layout <%= merch.length ? 'has-aside' : '' %>">
+  <section>
   <h2 class="section-title">Upcoming events</h2>
   <% if (!list.length) { %><div class="empty">No upcoming events from this club right now.</div><% } %>
   <% list.forEach(function (e) { %><%- include('../partials/event-card', { e }) %><% }) %>
+  </section>
 
   <% if (merch.length) { %>
+    <aside>
     <h2 class="section-title">Merch</h2>
     <% merch.forEach(function (m) { %>
       <a class="card item-card" href="/merch/<%= m.id %>" style="text-decoration:none;color:inherit">
@@ -31,7 +36,9 @@
         <span class="price"><%= rm(m.price) %></span>
       </a>
     <% }) %>
+    </aside>
   <% } %>
+  </div>
   <%- include('../partials/served') %>
 </main>
 <%- include('../partials/bottomnav', { nav: 'clubs' }) %>

@@ -1,8 +1,14 @@
-<header class="topbar">
+<header class="topbar <%= locals.deskOnly ? 'desk-only' : '' %>">
   <a class="brand" href="/">
     <span class="brand-mark"><%- include('sun-mark') %></span>
     <span><span class="brand-name">SunClub</span><% if (user && user.name) { %><span class="brand-hi" style="display:block">Hi, <%= greeting(user.name) %></span><% } %></span>
   </a>
+  <nav class="top-nav" aria-label="Main">
+    <a href="/" <%- locals.nav === 'events' ? 'aria-current="page"' : '' %>><%- icon('calendar') %>Events</a>
+    <a href="/clubs" <%- locals.nav === 'clubs' ? 'aria-current="page"' : '' %>><%- icon('people') %>Clubs</a>
+    <a href="/me/tickets" <%- locals.nav === 'tickets' ? 'aria-current="page"' : '' %>><%- icon('ticket') %>Tickets</a>
+    <a href="/me/orders" <%- locals.nav === 'orders' ? 'aria-current="page"' : '' %>><%- icon('bag') %>Orders</a>
+  </nav>
   <% if (user) { %>
   <details class="account">
     <summary aria-label="Account menu"><span class="avatar"><%= initials(user.name) %></span></summary>
