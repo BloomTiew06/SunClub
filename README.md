@@ -1,8 +1,10 @@
 # SunClub
 
-SunClub is our Cloud Computing final assignment: a website that brings Sunway University clubs, events and merch into one place.
+SunClub is our Cloud Computing final assignment.
 
-Students sign up, register for events, get a QR ticket, order club merch and upload a payment proof. Club committees publish events, review payment proofs, check people in and export CSVs.
+Sunway University clubs run event registrations through Google Forms and Instagram posts, and take merch orders in WhatsApp groups full of payment screenshots. Students miss events because the information is scattered, and committees spend hours matching screenshots to names.
+
+SunClub puts clubs, events and merch in one website. Students see every club's events in one list, register in one tap and get a QR ticket. They can also pre-order club merch and upload their payment receipt. Committees publish events with a seat limit, and review each payment proof before approving or rejecting it. They check people in by scanning tickets and export attendee and order lists as CSV.
 
 The app runs on Amazon EC2 behind an Application Load Balancer, stores data in Amazon RDS (MySQL 8.0) and files in a private Amazon S3 bucket.
 
