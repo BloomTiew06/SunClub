@@ -117,6 +117,8 @@ S3 CORS rule (required because browsers upload files directly to S3):
 
 The Application Load Balancer health check uses `GET /health`.
 
+The full deployment guide, including the IAM permissions, a first-deployment checklist and troubleshooting, is in [docs/AWS_HANDOFF.md](docs/AWS_HANDOFF.md).
+
 ## Project structure
 
 ```text

@@ -58,7 +58,8 @@ function errorHandler(err, req, res, next) {
   if (isApi(req) || req.accepts(['html', 'json']) === 'json') {
     return res.json({ error: { code: info.code, message: info.message, requestId: req.id, ...(info.details ? { details: info.details } : {}) } });
   }
-  res.render('pages/error', { title: 'Something went wrong', status: info.status, code: info.code, message: info.message, requestId: req.id });
+  const title = { 401: 'Log in', 403: 'Not allowed', 404: 'Not found', 503: 'Temporarily unavailable' }[info.status] || 'Something went wrong';
+  res.render('pages/error', { title, status: info.status, code: info.code, message: info.message, requestId: req.id });
 }
 
 module.exports = { notFoundHandler, errorHandler };

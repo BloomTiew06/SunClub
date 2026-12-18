@@ -36,9 +36,11 @@ router.get('/events/:id', async (req, res) => {
   res.render('pages/event', { title: event.title, event, mine, canManage, started: event.start_time <= new Date() });
 });
 
+// No defaults here: the PATCH route uses eventBody.partial(), and a default would overwrite
+// fields the request did not send (publishing or adding a poster would wipe the description).
 const eventBody = z.object({
   title: z.string().trim().min(1, 'enter a title').max(150),
-  description: z.string().trim().max(5000).optional().default(''),
+  description: z.string().trim().max(5000).optional(),
   venue: z.string().trim().min(1, 'enter a venue').max(150),
   startTime: z.string().transform((s, ctx) => {
     const d = time.fromLocalInput(s);
@@ -55,7 +57,7 @@ router.post('/api/clubs/:id/events', requireAuth, async (req, res) => {
   const body = parse(eventBody, req.body);
   const r = await db.execute(
     'INSERT INTO events (club_id, title, description, venue, start_time, capacity) VALUES (?, ?, ?, ?, ?, ?)',
-    [clubId, body.title, body.description, body.venue, body.startTime, body.capacity]);
+    [clubId, body.title, body.description ?? '', body.venue, body.startTime, body.capacity]);
   res.status(201).json({ event: { id: r.insertId, status: 'draft' } });
 });
 

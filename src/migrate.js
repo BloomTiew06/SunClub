@@ -12,6 +12,14 @@ const DIR = path.join(__dirname, '..', 'db', 'migrations');
 const LOCK = 'sunclub_migrations';
 
 async function migrate({ database = config.db.database } = {}) {
+  // Create the database if it does not exist yet, so a new RDS instance works even when
+  // "Initial database name" was left empty. Safe to run on every boot and from two instances at once.
+  const setup = await mysql.createConnection(connectionOptions({ database: undefined }));
+  try {
+    await setup.query(`CREATE DATABASE IF NOT EXISTS ${mysql.escapeId(database)} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci`);
+  } finally {
+    await setup.end();
+  }
   const conn = await mysql.createConnection(connectionOptions({ database, multipleStatements: true }));
   try {
     const [[{ got }]] = await conn.query('SELECT GET_LOCK(?, 30) AS got', [LOCK]);

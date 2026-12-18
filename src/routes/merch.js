@@ -27,7 +27,10 @@ router.get('/merch/:id', async (req, res) => {
   });
 });
 
-const sizesField = z.string().trim().max(100).optional().default('').transform((s, ctx) => {
+// No default here: the PATCH route uses itemBody.partial(), and a default would wipe the sizes
+// whenever another field (such as the photo) is saved.
+const sizesField = z.string().trim().max(100).optional().transform((s, ctx) => {
+  if (s === undefined) return undefined;
   const list = s.split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
   if (list.some((x) => x.length > 10)) ctx.addIssue({ code: 'custom', message: 'each size must be 10 characters or fewer' });
   return list.length ? [...new Set(list)].join(',') : null;
@@ -50,7 +53,7 @@ router.post('/api/clubs/:id/merch', requireAuth, async (req, res) => {
   const body = parse(itemBody, req.body);
   const r = await db.execute(
     'INSERT INTO merch_items (club_id, name, price, sizes, open_until) VALUES (?, ?, ?, ?, ?)',
-    [clubId, body.name, body.price.toFixed(2), body.sizes, body.openUntil]);
+    [clubId, body.name, body.price.toFixed(2), body.sizes ?? null, body.openUntil]);
   res.status(201).json({ item: { id: r.insertId } });
 });
 
