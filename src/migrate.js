@@ -11,6 +11,25 @@ const logger = require('./lib/logger');
 const DIR = path.join(__dirname, '..', 'db', 'migrations');
 const LOCK = 'sunclub_migrations';
 
+// MySQL commits each schema change (DDL) on its own, so a migration interrupted before it was
+// recorded (for example by a restart) leaves its changes in place. Running it again then fails
+// with "already exists". These errors are treated as "this statement was already applied".
+const ALREADY_APPLIED = new Set([
+  'ER_TABLE_EXISTS_ERROR', // 1050 table already exists
+  'ER_DUP_FIELDNAME', // 1060 column already exists
+  'ER_DUP_KEYNAME', // 1061 index or unique constraint already exists
+  'ER_FK_DUP_NAME', // 1826 foreign key already exists
+]);
+
+// Splits a migration file into statements: a statement ends with ";" at the end of a line,
+// optionally followed by a "--" comment. Chunks that hold only comments are dropped.
+function statements(sql) {
+  return sql
+    .split(/;[ \t]*(?:--[^\n]*)?\r?\n|;[ \t]*$/)
+    .map((s) => s.trim())
+    .filter((s) => s.replace(/^\s*--.*$/gm, '').trim() !== '');
+}
+
 async function migrate({ database = config.db.database } = {}) {
   // Create the database if it does not exist yet, so a new RDS instance works even when
   // "Initial database name" was left empty. Safe to run on every boot and from two instances at once.
@@ -20,7 +39,7 @@ async function migrate({ database = config.db.database } = {}) {
   } finally {
     await setup.end();
   }
-  const conn = await mysql.createConnection(connectionOptions({ database, multipleStatements: true }));
+  const conn = await mysql.createConnection(connectionOptions({ database }));
   try {
     const [[{ got }]] = await conn.query('SELECT GET_LOCK(?, 30) AS got', [LOCK]);
     if (got !== 1) throw new Error('Timed out waiting for the migration lock');
@@ -34,7 +53,14 @@ async function migrate({ database = config.db.database } = {}) {
       for (const file of files) {
         if (done.has(file)) continue;
         logger.info({ migration: file }, 'applying migration');
-        await conn.query(fs.readFileSync(path.join(DIR, file), 'utf8'));
+        for (const sql of statements(fs.readFileSync(path.join(DIR, file), 'utf8'))) {
+          try {
+            await conn.query(sql);
+          } catch (err) {
+            if (!ALREADY_APPLIED.has(err.code)) throw err;
+            logger.warn({ migration: file, code: err.code }, `already applied, skipping: ${err.sqlMessage}`);
+          }
+        }
         await conn.query('INSERT INTO schema_migrations (name) VALUES (?)', [file]);
       }
     } finally {
@@ -45,4 +71,4 @@ async function migrate({ database = config.db.database } = {}) {
   }
 }
 
-module.exports = { migrate };
+module.exports = { migrate, statements };
