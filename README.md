@@ -2,14 +2,23 @@
 
 SunClub is a web application developed as the final assignment for the Cloud Computing course.
 
-SunClub brings Sunway University clubs, events and merchandise together in a single website. Students can view upcoming events from every club in one list, register with a single tap and receive a QR ticket. They can also pre-order club merchandise and upload proof of payment. Committee members can publish events with a seat limit, review payment proofs, check attendees in by scanning their tickets, and export attendee and order lists as CSV files.
+SunClub brings Sunway University clubs, events and merchandise together in a single website. Students can view upcoming events from every club in one list, register with a single tap and receive a QR ticket. They can also pre-order club merchandise and upload proof of payment. Each club manages its own page through a club account and the club admins it appoints: they publish events with a seat limit, review payment proofs, check attendees in by scanning their tickets, and export attendee and order lists as CSV files.
 
-The application runs on Amazon EC2 behind an Application Load Balancer, stores data in Amazon RDS (MySQL 8.0) and stores files in a private Amazon S3 bucket.
+The application runs on Amazon EC2 behind an Application Load Balancer, stores data in Amazon RDS for MySQL and stores files in a private Amazon S3 bucket.
+
+## Features
+
+| For | Features |
+| --- | --- |
+| Students | Browse this week's events, all upcoming events or events from joined clubs; join clubs; register and receive a QR ticket; cancel a registration; pre-order merchandise and upload proof of payment; track order status |
+| Club accounts and club admins | Dashboard of registrations and orders; create, publish and cancel events with posters; list merchandise with photos and sizes; approve or reject payment proofs; check attendees in and mark merchandise collected with the scanner; export CSV files |
+| Club accounts only | Appoint and remove club admins; edit the club profile and payment details |
+| Platform admin | Create clubs, set up club accounts and view system health |
 
 ## Tech stack
 
 - Node.js 22, Express 5, EJS
-- MySQL 8.0 (Amazon RDS in production)
+- MySQL 8.0 or later (Amazon RDS in production)
 - Amazon S3 for posters, merch photos, QR tickets, payment proofs and CSV exports
 - AWS Systems Manager Parameter Store for secrets
 - pm2 as the process manager
@@ -34,19 +43,23 @@ npm run dev
 
 ## Running locally
 
-Requirements: Node.js 22 and Docker.
+Requirements: Node.js 22 and MySQL 8.0 or later.
 
-1. Start MySQL:
+1. Install MySQL with either option:
+   - **MySQL Installer for Windows** (MySQL Community Server). Keep port 3306 and note the root password.
+   - **Docker**:
 
 ```bash
-docker run -d --name sunclub-mysql -e MYSQL_ROOT_PASSWORD=devroot -e MYSQL_DATABASE=sunclub -p 3306:3306 mysql:8.0
+docker run -d --name sunclub-mysql -e MYSQL_ROOT_PASSWORD=devroot -p 3306:3306 mysql:8.0
 ```
 
-2. Create the settings file and complete it with the database details above, an S3 bucket name, and the temporary credentials from the Learner Lab "AWS Details" panel.
+2. Create the settings file:
 
 ```bash
 cp .env.example .env
 ```
+
+   In `.env`, set `DB_USER` and `DB_PASSWORD` to the MySQL login (leave `DB_PASSWORD` empty if the root account has no password), then set `S3_BUCKET` and the temporary credentials from the Learner Lab "AWS Details" panel. The `sunclub` database and its tables are created automatically on first start.
 
 3. Install the dependencies, load the demo data and start the application:
 
@@ -62,7 +75,17 @@ npm run seed
 npm run dev
 ```
 
-4. Open http://localhost:3000 in a browser.
+4. Open the link printed in the terminal, http://localhost:3000.
+
+To reset the demo data, delete the database and load it again. This removes every registration and order made locally. On Windows, replace `mysql` with the full path, such as `"C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe"`.
+
+```bash
+mysql -u root -p -e "DROP DATABASE IF EXISTS sunclub"
+```
+
+```bash
+npm run seed
+```
 
 ## Demo accounts
 
