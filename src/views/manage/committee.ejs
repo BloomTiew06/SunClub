@@ -1,6 +1,6 @@
 <%- include('../partials/manage-start') %>
 <div class="main-head">
-  <div><h1>Committee</h1><p>Everyone who can manage <%= club.name %>. Members use their own accounts and still see SunClub as a student.</p></div>
+  <div><h1>Admins</h1><p>Everyone who can manage <%= club.name %>. Admins log in with their own accounts, keep their student view, and can be admins of several clubs.</p></div>
 </div>
 <div class="split">
   <section class="panel">
@@ -9,12 +9,12 @@
       <tbody>
       <% members.forEach(function (m) { const me = m.id === user.id; %>
         <tr>
-          <td><b><%= m.name %></b><%= me ? ' (you)' : '' %><small><%= m.email %></small></td>
-          <td><% if (m.is_club_account) { %><span class="pill pill-collected">Club account</span><% } else { %><span class="pill pill-approved">Committee</span><% } %></td>
+          <td><b><%= m.name %></b><%= me ? ' (you)' : '' %><small><%= m.email %><%= !m.is_club_account && m.club_count > 1 ? `, admin of ${m.club_count} clubs` : '' %></small></td>
+          <td><% if (m.is_club_account) { %><span class="pill pill-collected">Club account</span><% } else { %><span class="pill pill-approved">Admin</span><% } %></td>
           <td class="num">
             <% if (!m.is_club_account && (canAppoint || me)) { %>
               <button class="link-btn small" type="button" data-action="/api/clubs/<%= club.id %>/committee/<%= m.id %>" data-method="DELETE"
-                <%- me ? `data-go-url="/" data-confirm="Step down from ${club.name}'s committee? You will lose access to its management pages."` : `data-reload data-confirm="Remove ${m.name} from the committee?"` %>><%= me ? 'Step down' : 'Remove' %></button>
+                <%- me ? `data-go-url="/" data-confirm="Step down as an admin of ${club.name}? You will lose access to its management pages."` : `data-reload data-confirm="Remove ${m.name} as an admin?"` %>><%= me ? 'Step down' : 'Remove' %></button>
             <% } %>
           </td>
         </tr>
@@ -26,7 +26,7 @@
 
   <section class="panel panel-pad review">
     <% if (canAppoint) { %>
-      <h2 style="margin-bottom:6px">Appoint a member</h2>
+      <h2 style="margin-bottom:6px">Appoint an admin</h2>
       <p class="small muted" style="margin-bottom:14px">They need a SunClub account first. Enter the email they signed up with. They keep their student view and get a Manage link to this club.</p>
       <form data-api="/api/clubs/<%= club.id %>/committee" data-method="POST" data-reload novalidate>
         <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="off" placeholder="name@imail.sunway.edu.my" required></div>
@@ -34,9 +34,19 @@
         <p class="form-error" data-error role="alert"></p>
       </form>
     <% } else { %>
-      <h2 style="margin-bottom:6px">Appointing members</h2>
-      <p class="small muted">Only the club's own account can appoint or remove committee members. Log in with it to make changes, or ask whoever holds it.</p>
+      <h2 style="margin-bottom:6px">Appointing admins</h2>
+      <p class="small muted">Only the club's own account can appoint or remove admins and edit the club profile. Ask whoever holds it to make changes.</p>
     <% } %>
+    <h2 style="margin:22px 0 6px">What each role can do</h2>
+    <table class="table small">
+      <thead><tr><th></th><th>Club account</th><th>Admin</th></tr></thead>
+      <tbody>
+        <tr><td>Events, merch, orders, check-in</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Appoint and remove admins</td><td>Yes</td><td>No</td></tr>
+        <tr><td>Edit the club profile</td><td>Yes</td><td>No</td></tr>
+        <tr><td>Register, order and join clubs</td><td>No</td><td>Yes, as a student</td></tr>
+      </tbody>
+    </table>
   </section>
 </div>
 <%- include('../partials/manage-end') %>

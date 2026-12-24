@@ -107,7 +107,17 @@ function createApp() {
     next();
   });
 
-  // Orders badge in the committee sidebar: proofs waiting for review, per club.
+  // A club account works only in its club's management pages: the student pages send it to its dashboard.
+  // Public pages (events, merch, clubs) stay open to it as a preview of what students see.
+  app.use((req, res, next) => {
+    res.locals.clubAccount = req.user?.role === 'club' && req.user.clubId ? req.user.clubId : null;
+    if (req.method === 'GET' && res.locals.clubAccount && ['/', '/me/tickets', '/me/orders', '/manage'].includes(req.path)) {
+      return res.redirect(`/manage/${res.locals.clubAccount}`);
+    }
+    next();
+  });
+
+  // Orders badge in the admin sidebar: proofs waiting for review, per club.
   app.use('/manage', async (req, res, next) => {
     res.locals.reviewCounts = {};
     if (req.method !== 'GET' || !req.user?.adminClubs?.length) return next();

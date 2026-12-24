@@ -90,7 +90,7 @@ test("F1: a student editing the order ID in a proof link gets 403", async () => 
   assert.equal((await other.get('/orders/1042')).status, 403);
   const presign = await other.post('/api/uploads/presign').send({ purpose: 'payment_proof', recordId: 1042, contentType: 'image/png', size: 100 });
   assert.equal(presign.status, 403);
-  const owner = await h.login(h.USERS.yinger);
+  const owner = await h.login(h.USERS.john);
   assert.equal((await owner.get('/files/proof/1042')).status, 302);
   const admin = await h.login(h.USERS.sacc);
   const view = await admin.get('/files/proof/1042');
@@ -107,7 +107,7 @@ test('M4: approving an order with no proof is refused; reject needs a reason the
   assert.equal(approve.body.error.code, 'NO_PROOF');
   assert.equal((await admin.post('/api/orders/1042/reject').send({ reason: '' })).status, 400);
   assert.equal((await admin.post('/api/orders/1042/reject').send({ reason: 'Reference missing' })).status, 200);
-  const owner = await h.login(h.USERS.yinger);
+  const owner = await h.login(h.USERS.john);
   const page = await owner.get('/orders/1042');
   assert.match(page.text, /Reference missing/);
 });

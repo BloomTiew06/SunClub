@@ -60,7 +60,7 @@ const USERS = {
   artclub: 'artclub@sunclub.test',
   sacc: 'sacc@sunclub.test',
   aws: 'awsbuilders@sunclub.test',
-  yinger: 'yinger@student.sunclub.test',
+  john: 'john@student.sunclub.test',
   aisyah: 'aisyah@student.sunclub.test',
   student: (n) => `student${n}@student.sunclub.test`,
 };

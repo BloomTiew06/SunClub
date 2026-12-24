@@ -78,10 +78,18 @@ async function isClubAdmin(userId, clubId) {
   return Boolean(row);
 }
 
-// Who may appoint and remove a club's committee members: that club's own club account,
-// and the platform admin.
-function canAppoint(user, clubId) {
+// The club's owner: its own club account, or the platform admin. Only the owner appoints and
+// removes admins and edits the club profile. Appointed admins run events, merch, orders and check-in.
+function isClubOwner(user, clubId) {
   return Boolean(user) && ((user.role === 'club' && Number(user.clubId) === Number(clubId)) || user.role === 'platform_admin');
+}
+const canAppoint = isClubOwner;
+
+// Club accounts manage a club; they do not register, order or join clubs like a student.
+function assertPersonalAccount(user, action) {
+  if (user && user.role === 'club') {
+    throw new AppError(403, 'CLUB_ACCOUNT', `Club accounts cannot ${action}. Log in with a personal account to do that.`);
+  }
 }
 
 async function assertClubAdmin(user, clubId) {
@@ -102,5 +110,6 @@ function requireClubAdmin(param = 'clubId') {
 }
 
 module.exports = {
-  COOKIE, setLoginCookie, clearLoginCookie, loadUser, requireAuth, requireRole, isClubAdmin, assertClubAdmin, requireClubAdmin, canAppoint,
+  COOKIE, setLoginCookie, clearLoginCookie, loadUser, requireAuth, requireRole, isClubAdmin, assertClubAdmin, requireClubAdmin,
+  canAppoint, isClubOwner, assertPersonalAccount,
 };

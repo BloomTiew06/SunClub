@@ -27,6 +27,8 @@
   <% if (!closed) { %>
     <% if (!user) { %>
       <a class="btn btn-blue btn-block" href="/login?next=<%= encodeURIComponent(path) %>">Log in to order</a>
+    <% } else if (clubAccount) { %>
+      <p class="card small muted">This is how students see the item. Club accounts cannot place orders.</p>
     <% } else { %>
       <form class="card" data-api="/api/merch/<%= item.id %>/orders" data-method="POST" data-go="order.url" novalidate data-price="<%= item.price %>">
         <% if (sizes.length) { %>

@@ -1,34 +1,44 @@
 <%- include('head', { themeColor: '#152A3F' }) %>
 <div class="manage">
   <aside class="side on-dark">
-    <a class="brand" href="/"><%- include('sun-mark') %><span class="brand-name">SunClub</span></a>
+    <% const isOwner = locals.club && (user.role === 'platform_admin' || (user.role === 'club' && Number(user.clubId) === Number(club.id))); %>
+    <a class="brand" href="<%= user.role === 'club' ? `/manage/${user.clubId}` : '/' %>"><%- include('sun-mark') %><span class="brand-name">SunClub</span></a>
+    <div class="signed-in">
+      <span class="avatar <%= user.role === 'club' ? 'avatar-club' : '' %>"><%= initials(user.name) %></span>
+      <span><b><%= user.name %></b><span class="role-tag"><%= user.role === 'club' ? 'Club account' : user.role === 'platform_admin' ? 'Platform admin' : 'Club admin' %></span></span>
+    </div>
     <% if (locals.club) { %>
-      <div class="managing">
+      <% if (user.role !== 'club') { %><div class="managing">
         <span>Managing</span>
-        <% if (user.adminClubs.length > 1) { %>
+        <% if (user.role !== 'club' && user.adminClubs.length > 1) { %>
           <label class="sr-only" for="club-switch">Switch club</label>
           <select id="club-switch" data-nav-select>
             <% user.adminClubs.forEach(function (c) { %><option value="/manage/<%= c.id %>" <%= c.id === club.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
           </select>
         <% } else { %><b><%= club.name %></b><% } %>
-      </div>
+      </div><% } %>
       <nav aria-label="Club management">
         <a href="/manage/<%= club.id %>" <%- active === 'dashboard' ? 'aria-current="page"' : '' %>>Dashboard</a>
         <a href="/manage/<%= club.id %>/events" <%- active === 'events' ? 'aria-current="page"' : '' %>>Events</a>
         <a href="/manage/<%= club.id %>/merch" <%- active === 'merch' ? 'aria-current="page"' : '' %>>Merch</a>
         <a href="/manage/<%= club.id %>/orders" <%- active === 'orders' ? 'aria-current="page"' : '' %>>Orders<% if ((reviewCounts || {})[club.id]) { %><span class="count"><%= reviewCounts[club.id] %></span><% } %></a>
         <a href="/manage/<%= club.id %>/scanner" <%- active === 'scanner' ? 'aria-current="page"' : '' %>>Scanner</a>
-        <a href="/manage/<%= club.id %>/committee" <%- active === 'committee' ? 'aria-current="page"' : '' %>>Committee</a>
+        <a href="/manage/<%= club.id %>/committee" <%- active === 'committee' ? 'aria-current="page"' : '' %>>Admins</a>
+        <% if (isOwner) { %><a href="/manage/<%= club.id %>/profile" <%- active === 'profile' ? 'aria-current="page"' : '' %>>Club profile</a><% } %>
       </nav>
     <% } else { %>
-      <div class="managing"><span>Signed in as</span><b>Platform admin</b></div>
       <nav aria-label="Platform admin">
         <a href="/admin" <%- active === 'clubs' ? 'aria-current="page"' : '' %>>Clubs</a>
         <a href="/admin/health" <%- active === 'health' ? 'aria-current="page"' : '' %>>System health</a>
       </nav>
     <% } %>
     <div class="side-foot">
-      <a href="/">Student view</a>
+      <% if (user.role === 'club') { %>
+        <a href="/clubs/<%= user.clubId %>">View public club page</a>
+      <% } else { %>
+        <% if (user.adminClubs.length > 1) { %><a href="/manage">All my clubs</a><% } %>
+        <a href="/">Student view</a>
+      <% } %>
       <% if (user.role === 'platform_admin' && locals.club) { %><a href="/admin">Platform admin</a><% } %>
       <button type="button" data-logout>Log out</button>
       <span>Served by <%= servedBy %></span>

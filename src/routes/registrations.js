@@ -3,13 +3,14 @@ const express = require('express');
 const db = require('../db');
 const { idParam } = require('../lib/validate');
 const { notFound, forbidden } = require('../lib/errors');
-const { requireAuth, isClubAdmin } = require('../middleware/auth');
+const { requireAuth, isClubAdmin, assertPersonalAccount } = require('../middleware/auth');
 const registration = require('../services/registration');
 
 const router = express.Router();
 
 // E2, E3, E4: register inside the locked transaction; registering twice returns the same ticket.
 router.post('/api/events/:id/registration', requireAuth, async (req, res) => {
+  assertPersonalAccount(req.user, 'register for events');
   const reg = await registration.register(idParam(req), req.user.id);
   res.status(reg.existing ? 200 : 201).json({
     registration: { id: reg.id, ticketCode: reg.ticket_code, url: `/tickets/${reg.id}`, existing: reg.existing },

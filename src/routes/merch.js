@@ -4,7 +4,7 @@ const db = require('../db');
 const time = require('../lib/time');
 const { z, parse, idParam } = require('../lib/validate');
 const { AppError, notFound } = require('../lib/errors');
-const { requireAuth, assertClubAdmin, isClubAdmin } = require('../middleware/auth');
+const { requireAuth, assertClubAdmin, isClubAdmin, assertPersonalAccount } = require('../middleware/auth');
 const orders = require('../services/orders');
 const files = require('../services/files');
 
@@ -81,6 +81,7 @@ router.patch('/api/merch/:id', requireAuth, async (req, res) => {
 
 // M2: the total is calculated on the server from the stored price.
 router.post('/api/merch/:id/orders', requireAuth, async (req, res) => {
+  assertPersonalAccount(req.user, 'order merch');
   const body = parse(z.object({
     size: z.string().trim().toUpperCase().max(10).optional(),
     quantity: z.coerce.number().int().min(1, 'order at least 1').max(5, 'order at most 5'),

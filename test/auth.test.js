@@ -30,7 +30,7 @@ test('A1: passwords under 8 characters are refused', async () => {
 });
 
 test('A1: a wrong password and an unknown email give the same message', async () => {
-  const a = await h.request(app).post('/api/auth/login').send({ email: h.USERS.yinger, password: 'wrong-password' });
+  const a = await h.request(app).post('/api/auth/login').send({ email: h.USERS.john, password: 'wrong-password' });
   const b = await h.request(app).post('/api/auth/login').send({ email: 'nobody@example.com', password: 'wrong-password' });
   assert.equal(a.status, 401);
   assert.equal(a.body.error.message, 'Email or password is incorrect');
@@ -38,7 +38,7 @@ test('A1: a wrong password and an unknown email give the same message', async ()
 });
 
 test('A2: a login cookie from one instance works on another (shared secret, no server-side session)', async () => {
-  const res = await h.request(app).post('/api/auth/login').send({ email: h.USERS.yinger, password: 'sunclub123' });
+  const res = await h.request(app).post('/api/auth/login').send({ email: h.USERS.john, password: 'sunclub123' });
   const cookie = res.headers['set-cookie'][0].split(';')[0];
   const otherInstance = require('../src/app').createApp();
   const page = await h.request(otherInstance).get('/me/tickets').set('Cookie', cookie);
@@ -56,7 +56,7 @@ test('17: an expired or missing login redirects to /login and back to the same p
 });
 
 test('logout clears the cookie', async () => {
-  const agent = await h.login(h.USERS.yinger);
+  const agent = await h.login(h.USERS.john);
   const res = await agent.post('/api/auth/logout').send({});
   assert.equal(res.status, 200);
   assert.match(res.headers['set-cookie'][0], /sunclub_token=;/);

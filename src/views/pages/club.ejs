@@ -8,14 +8,16 @@
   </div>
   <% if (club.description) { %><p style="margin-bottom:16px"><%= club.description %></p><% } %>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <% if (!user) { %>
+    <% if (clubAccount) { %>
+      <% if (!canManage) { %><p class="small muted">Club accounts cannot join clubs.</p><% } %>
+    <% } else if (!user) { %>
       <a class="btn btn-blue" href="/login?next=<%= encodeURIComponent(path) %>">Log in to join</a>
     <% } else if (member) { %>
       <button class="btn btn-ghost" type="button" data-action="/api/clubs/<%= club.id %>/membership" data-method="DELETE" data-reload data-confirm="Leave <%= club.name %>?">Leave club</button>
     <% } else { %>
       <button class="btn btn-blue" type="button" data-action="/api/clubs/<%= club.id %>/membership" data-method="POST" data-reload>Join club</button>
     <% } %>
-    <% if (canManage) { %><a class="btn btn-ghost" href="/manage/<%= club.id %>">Manage club</a><% } %>
+    <% if (canManage) { %><a class="btn <%= clubAccount ? 'btn-blue' : 'btn-ghost' %>" href="/manage/<%= club.id %>"><%= clubAccount ? 'Back to dashboard' : 'Manage club' %></a><% } %>
   </div>
   <p class="form-error" data-error role="alert"></p>
 

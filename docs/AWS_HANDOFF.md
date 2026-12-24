@@ -8,8 +8,8 @@ This document is for the team member deploying SunClub on AWS. The application i
 | --- | --- |
 | P0 features (A1 to A3, C1, E1 to E5, M1 to M4, X1, D1, H1, F1) | Complete |
 | P1 features (check-in scanner, "Served by" footer, pickup collected, login rate limit) | Complete |
-| Additions after the specification (club accounts, committee appointments, laptop layouts) | Complete |
-| Automated tests (`npm test`) | 41 of 41 pass |
+| Additions after the specification (club accounts, appointed club admins, laptop layouts) | Complete |
+| Automated tests (`npm test`) | 45 of 45 pass |
 | Production simulation (two instances under pm2, emulated S3 and Parameter Store) | Passed, see section 7 |
 
 ## 2. What AWS must provide
@@ -165,7 +165,7 @@ Expected result: exactly 80 registrations succeed and 120 receive `EVENT_FULL`. 
 | Registration and QR ticket (E3, E4) | Log in as the student and register for an event | Ticket page shows a QR code; the image is in `tickets/` in S3 |
 | Uploads (E5, M2) | Upload an event poster and a payment proof | Files appear in `posters/` and `payments/` |
 | Payment review (M3, M4) | Log in as `stc@sunclub.test` and approve the order | Order status changes to Approved |
-| CSV export (X1) | Export attendees from the committee dashboard | File downloads and a copy is in `exports/` |
+| CSV export (X1) | Export attendees from the club dashboard | File downloads and a copy is in `exports/` |
 | Access control (F1) | Open another club's manage page as STC | 403 page |
 | Logs (D1) | CloudWatch log group, or the log file | One JSON line per request with `requestId`, `instanceId` and `durationMs` |
 | Concurrency (E2) | Section 5 | 80 succeed, 120 `EVENT_FULL` |
@@ -197,7 +197,7 @@ Not tested, because they need a real AWS account:
 
 These are worth mentioning in the report:
 
-- **Club accounts.** A new role, `club`, for the club's own login (for example `stc@sunclub.test`). The club account opens straight on its management dashboard, is greeted with the club name, and appoints or removes committee members from the new Committee page. Committee members keep the normal student view and get a Manage link. Added in migration `002_club_accounts.sql` (`users.club_id`).
+- **Club accounts and club admins.** A new role, `club`, for the club's own login (for example `stc@sunclub.test`). The club account sees only its club's management pages, is greeted with the club's name, and cannot register, order or join clubs. It is the only account that appoints or removes admins (the Admins page) and edits the club profile. Appointed admins use their personal accounts: they keep the student view, get a Manage link, and manage events, merch, orders and check-in. A club can have several admins, and a student can be an admin of several clubs (the Manage page then lists them). Added in migration `002_club_accounts.sql` (`users.club_id`).
 - **Payment details per club** (`clubs.payment_info`), shown to students when they pre-order merchandise.
 - **Order numbers start at 1001**, so they do not look like test data.
 - **Database queries time out after 5 seconds**, so a stuck database returns a clear 503 instead of hanging.

@@ -1,0 +1,13 @@
+<%- include('../partials/manage-start') %>
+<div class="main-head">
+  <div><h1>Club profile</h1><p>What students see on <a href="/clubs/<%= club.id %>"><%= club.name %>'s club page</a>. Only the club account can change it.</p></div>
+</div>
+<section class="panel panel-pad" style="max-width:720px">
+  <form data-api="/api/clubs/<%= club.id %>" data-method="PATCH" data-reload novalidate>
+    <div class="field"><label for="description">About the club</label><textarea id="description" name="description" rows="5" maxlength="2000"><%= club.description || '' %></textarea><p class="hint">Shown at the top of the club page and in the club list.</p></div>
+    <div class="field"><label for="paymentInfo">Where students pay for merch</label><input id="paymentInfo" name="paymentInfo" maxlength="255" value="<%= club.payment_info || '' %>" placeholder="DuitNow to Club Name, 012-345 6789"><p class="hint">Shown on every order with the order reference.</p></div>
+    <button class="btn btn-blue btn-rect" type="submit">Save profile</button>
+    <p class="form-error" data-error role="alert"></p>
+  </form>
+</section>
+<%- include('../partials/manage-end') %>

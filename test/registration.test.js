@@ -106,7 +106,7 @@ test('P1-1: committee check-in by ticket code, once', async () => {
   const first = await admin.post('/api/clubs/1/scan').send({ code: spaced, eventId: 1 });
   assert.equal(first.status, 200);
   assert.equal(first.body.already, false);
-  assert.equal(first.body.name, 'Tiew Ying Er');
+  assert.equal(first.body.name, 'John Tan');
   const second = await admin.post('/api/clubs/1/scan').send({ code: reg.ticket_code, eventId: 1 });
   assert.equal(second.body.already, true);
   const wrongEvent = await admin.post('/api/clubs/1/scan').send({ code: reg.ticket_code, eventId: 5 });

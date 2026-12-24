@@ -1,0 +1,22 @@
+<%- include('../partials/head') %>
+<main class="shell">
+  <%- include('../partials/topbar', { nav: 'manage' }) %>
+  <h1 class="page-title">Your clubs</h1>
+  <p class="muted" style="margin:-6px 0 18px">You are an admin of <%= clubs.length %> clubs. Choose one to manage.</p>
+  <div class="card-grid">
+  <% clubs.forEach(function (c) { const n = (reviewCounts || {})[c.id] || 0; %>
+    <a class="card club-choice" href="/manage/<%= c.id %>">
+      <%- include('../partials/club-logo', { c }) %>
+      <span style="flex:1;min-width:0">
+        <span class="name" style="display:block"><%= c.name %></span>
+        <span class="small muted"><%= c.upcoming %> upcoming <%= c.upcoming == 1 ? 'event' : 'events' %><%= Number(c.drafts) ? `, ${c.drafts} ${c.drafts == 1 ? 'draft' : 'drafts'}` : '' %>, <%= c.admins %> <%= c.admins == 1 ? 'admin' : 'admins' %></span>
+        <% if (n) { %><span class="pill pill-pending" style="display:table;margin-top:8px"><%= n %> <%= n === 1 ? 'payment' : 'payments' %> to review</span><% } %>
+      </span>
+      <%- icon('chevron') %>
+    </a>
+  <% }) %>
+  </div>
+  <%- include('../partials/served') %>
+</main>
+<%- include('../partials/bottomnav', { nav: 'manage' }) %>
+<%- include('../partials/foot') %>

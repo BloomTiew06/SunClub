@@ -72,9 +72,20 @@ All demo accounts use the password `sunclub123`.
 | --- | --- |
 | Sunway Tech Club (STC) club account | stc@sunclub.test |
 | Sunway University Student Council (SUSC) club account | susc@sunclub.test |
-| Student | tiewyinger@student.sunclub.test |
+| Student (John Tan) | john@student.sunclub.test |
 
-A club account is the club's own login. It opens on the club's dashboard and is the only account that can appoint or remove committee members, from the Committee page. Appointed members use their personal accounts: they keep the student view and also get a Manage link for the club.
+SunClub has two ways to manage a club:
+
+| | Club account | Club admin |
+| --- | --- | --- |
+| Who | The club's own login, such as `stc@sunclub.test` | A student appointed by the club account |
+| View | Management pages only, greeted with the club's name | The normal student view, plus a Manage link |
+| Events, merch, orders and check-in | Yes | Yes |
+| Appoint and remove admins | Yes | No |
+| Edit the club profile | Yes | No |
+| Register, order and join clubs | No | Yes |
+
+A club can have several admins, and one student can be an admin of several clubs. A student who manages more than one club chooses which one to manage from the Manage page. To try this, log in as `stc@sunclub.test`, open **Admins** and appoint `john@student.sunclub.test`.
 
 ## Tests
 

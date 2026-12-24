@@ -8,7 +8,7 @@ before(async () => { app = await h.setup(); });
 after(h.teardown);
 
 test('A3: a student gets 403 on club-admin pages and APIs', async () => {
-  const s = await h.login(h.USERS.yinger);
+  const s = await h.login(h.USERS.john);
   assert.equal((await s.get('/manage/1')).status, 403);
   assert.equal((await s.get('/manage/1/orders')).status, 403);
   const api = await s.post('/api/clubs/1/events').send({ title: 'x', venue: 'y', startTime: '2030-01-01T10:00', capacity: 5 });
@@ -19,7 +19,7 @@ test('A3: a student gets 403 on club-admin pages and APIs', async () => {
 });
 
 test('A3: a student gets 403 on platform-admin routes', async () => {
-  const s = await h.login(h.USERS.yinger);
+  const s = await h.login(h.USERS.john);
   assert.equal((await s.get('/admin')).status, 403);
   assert.equal((await s.get('/health/deep')).status, 403);
   assert.equal((await s.post('/api/admin/clubs').send({ name: 'Hacked' })).status, 403);
@@ -36,13 +36,13 @@ test("A3: a club admin gets 403 on another club's records", async () => {
 });
 
 test('CSRF: state-changing APIs accept only application/json', async () => {
-  const s = await h.login(h.USERS.yinger);
+  const s = await h.login(h.USERS.john);
   const res = await s.post('/api/events/1/registration').type('form').send('x=1');
   assert.equal(res.status, 415);
 });
 
 test('E1: draft events are hidden from students but visible to their committee', async () => {
-  const s = await h.login(h.USERS.yinger);
+  const s = await h.login(h.USERS.john);
   assert.equal((await s.get('/events/5')).status, 404);
   const home = await s.get('/?tab=all');
   assert.doesNotMatch(home.text, /Lino Print Night/);
@@ -79,7 +79,7 @@ test('H1: /health is 200 without the database; /health/deep reports both depende
 test('unknown IDs give 404 with the standard error shape', async () => {
   const res = await h.request(app).post('/api/events/99999/registration').set('Cookie', '').send({});
   assert.equal(res.status, 401);
-  const s = await h.login(h.USERS.yinger);
+  const s = await h.login(h.USERS.john);
   const nf = await s.post('/api/events/99999/registration').send({});
   assert.equal(nf.status, 404);
   assert.equal(nf.body.error.code, 'NOT_FOUND');

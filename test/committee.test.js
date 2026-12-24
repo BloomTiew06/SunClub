@@ -12,12 +12,13 @@ test('a club account lands on its dashboard and is greeted as the club', async (
   const res = await club.post('/api/auth/login').send({ email: h.USERS.artclub, password: 'sunclub123', next: '/' });
   assert.equal(res.status, 200);
   assert.equal(res.body.redirect, '/manage/1');
-  const page = await club.get('/');
+  assert.equal((await club.get('/')).headers.location, '/manage/1');
+  const page = await club.get('/manage/1');
   assert.match(page.text, /Welcome, Sunway Art &amp; Craft Club/);
 
   // A personal account goes where it was going.
   const student = await h.request.agent(app).post('/api/auth/login')
-    .send({ email: h.USERS.yinger, password: 'sunclub123', next: '/events/1' });
+    .send({ email: h.USERS.john, password: 'sunclub123', next: '/events/1' });
   assert.equal(student.body.redirect, '/events/1');
 });
 
@@ -59,9 +60,9 @@ test("the club account can't be removed, and club accounts can't join other comm
 });
 
 test("a student can't see or change a club's committee", async () => {
-  const s = await h.login(h.USERS.yinger);
+  const s = await h.login(h.USERS.john);
   assert.equal((await s.get('/manage/1/committee')).status, 403);
-  assert.equal((await s.post('/api/clubs/1/committee').send({ email: h.USERS.yinger })).status, 403);
+  assert.equal((await s.post('/api/clubs/1/committee').send({ email: h.USERS.john })).status, 403);
 });
 
 test('the platform admin turns a signed-up club email into the club account', async () => {
@@ -70,7 +71,7 @@ test('the platform admin turns a signed-up club email into the club account', as
   assert.equal(signup.status, 201);
   const admin = await h.login(h.USERS.admin);
   assert.equal((await admin.post('/api/admin/clubs/3/account').send({ email: 'gdgoc.club@sunclub.test' })).status, 201);
-  assert.equal((await admin.post('/api/admin/clubs/1/account').send({ email: h.USERS.yinger })).status, 409);
+  assert.equal((await admin.post('/api/admin/clubs/1/account').send({ email: h.USERS.john })).status, 409);
 
   const res = await h.request.agent(app).post('/api/auth/login').send({ email: 'gdgoc.club@sunclub.test', password: 'sunclub123' });
   assert.equal(res.body.user.role, 'club');

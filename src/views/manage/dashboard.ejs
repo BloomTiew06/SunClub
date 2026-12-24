@@ -1,6 +1,6 @@
 <%- include('../partials/manage-start') %>
 <div class="main-head">
-  <div><h1><%= user.role === 'club' ? `Welcome, ${club.name}` : 'Dashboard' %></h1><p>Registrations and orders for <%= club.name %>.</p></div>
+  <div><h1><%= user.role === 'club' ? `Welcome, ${club.name}` : 'Dashboard' %></h1><p><%= user.role === 'club' ? `Registrations and orders for ${club.name}.` : `Registrations and orders for ${club.name}. You manage this club as an admin.` %></p></div>
   <div class="actions"><a class="btn btn-blue btn-rect" href="/manage/<%= club.id %>/events/new"><%- icon('plus') %>New event</a><a class="btn btn-ghost btn-rect" href="/manage/<%= club.id %>/merch/new"><%- icon('plus') %>New merch</a></div>
 </div>
 
@@ -35,12 +35,4 @@
   </table></div><% } %>
 </section>
 
-<section class="panel panel-pad" style="margin-top:16px;max-width:720px">
-  <h2 style="margin-bottom:12px">Payment details</h2>
-  <form data-api="/api/clubs/<%= club.id %>" data-method="PATCH" data-reload novalidate>
-    <div class="field"><label for="paymentInfo">Where students pay for merch</label><input id="paymentInfo" name="paymentInfo" maxlength="255" value="<%= club.payment_info || '' %>" placeholder="DuitNow to Club Name, 012-345 6789"><p class="hint">Shown on every order with the order reference.</p></div>
-    <button class="btn btn-ghost btn-rect" type="submit">Save payment details</button>
-    <p class="form-error" data-error role="alert"></p>
-  </form>
-</section>
 <%- include('../partials/manage-end') %>

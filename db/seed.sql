@@ -6,7 +6,7 @@ INSERT INTO users (id, name, email, password_hash, role) VALUES
  (1, 'Platform Admin', 'admin@sunclub.test',              '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'platform_admin'),
  (2, 'Sunway Tech Club (STC)', 'stc@sunclub.test',                '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'club'),
  (3, 'Sunway University Student Council (SUSC)', 'susc@sunclub.test', '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'club'),
- (4, 'Tiew Ying Er',   'tiewyinger@student.sunclub.test', '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'student');
+ (4, 'John Tan',       'john@student.sunclub.test',       '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'student');
 
 INSERT INTO clubs (id, name, description, payment_info) VALUES
  (1, 'Sunway Tech Club (STC)',
@@ -16,7 +16,7 @@ INSERT INTO clubs (id, name, description, payment_info) VALUES
   'The elected voice of Sunway students. Town halls, campus events and student welfare.',
   'DuitNow to Sunway University Student Council, 012-987 6543');
 
--- stc@ and susc@ are club accounts: each belongs to its club and appoints that club's committee.
+-- stc@ and susc@ are club accounts: each belongs to its club, appoints its admins and edits its profile.
 UPDATE users SET club_id = 1 WHERE id = 2;
 UPDATE users SET club_id = 2 WHERE id = 3;
 INSERT INTO club_admins (user_id, club_id) VALUES (2, 1), (3, 2);

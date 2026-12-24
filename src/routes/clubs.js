@@ -2,8 +2,8 @@
 const express = require('express');
 const db = require('../db');
 const { z, parse, idParam } = require('../lib/validate');
-const { notFound } = require('../lib/errors');
-const { requireAuth, assertClubAdmin } = require('../middleware/auth');
+const { AppError, notFound } = require('../lib/errors');
+const { requireAuth, assertClubAdmin, isClubOwner, assertPersonalAccount } = require('../middleware/auth');
 const events = require('../services/events');
 
 const router = express.Router();
@@ -35,6 +35,7 @@ router.get('/clubs/:id', async (req, res) => {
 
 // C1: join and leave are instant.
 router.post('/api/clubs/:id/membership', requireAuth, async (req, res) => {
+  assertPersonalAccount(req.user, 'join clubs');
   const club = await db.one('SELECT id FROM clubs WHERE id = ?', [idParam(req)]);
   if (!club) throw notFound("This club doesn't exist or was removed.");
   await db.query('INSERT IGNORE INTO memberships (user_id, club_id) VALUES (?, ?)', [req.user.id, club.id]);
@@ -46,10 +47,11 @@ router.delete('/api/clubs/:id/membership', requireAuth, async (req, res) => {
   res.json({ member: false });
 });
 
-// Club admins can edit their club's description and payment details.
+// Club profile: only the club account (or the platform admin) edits the description and payment details.
 router.patch('/api/clubs/:id', requireAuth, async (req, res) => {
   const clubId = idParam(req);
   await assertClubAdmin(req.user, clubId);
+  if (!isClubOwner(req.user, clubId)) throw new AppError(403, 'FORBIDDEN', "Only the club's own account can edit the club profile.");
   const body = parse(z.object({
     description: z.string().trim().max(2000).optional(),
     paymentInfo: z.string().trim().max(255).optional(),

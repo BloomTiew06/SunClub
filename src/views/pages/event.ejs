@@ -40,11 +40,13 @@
     <% } else { %>
       <div class="bar" role="img" aria-label="<%= event.taken %> of <%= event.capacity %> seats taken"><span style="width:<%= Math.min(100, Math.round(event.taken / event.capacity * 100)) %>%"></span></div>
     <% } %>
-    <% if (canManage) { %><p style="margin-top:20px"><a class="btn btn-ghost btn-sm" href="/manage/events/<%= event.id %>">Manage this event</a></p><% } %>
+    <% if (canManage && !clubAccount) { %><p style="margin-top:20px"><a class="btn btn-ghost btn-sm" href="/manage/events/<%= event.id %>">Manage this event</a></p><% } %>
 <div class="action-bar">
   <div class="action-bar-inner" style="position:relative">
     <div class="price"><b>Free</b><span><%= closed ? 'Registration closed' : `Closes at ${t.time(event.start_time)}` %></span></div>
-    <% if (mine) { %>
+    <% if (clubAccount) { %>
+      <% if (canManage) { %><a class="btn btn-sun" href="/manage/events/<%= event.id %>">Manage this event</a><% } else { %><button class="btn btn-sun" disabled>Club accounts cannot register</button><% } %>
+    <% } else if (mine) { %>
       <a class="btn btn-sun" href="/tickets/<%= mine.id %>">View your ticket</a>
     <% } else if (closed) { %>
       <button class="btn btn-sun" disabled><%= event.status === 'cancelled' ? 'Cancelled' : 'Registration closed' %></button>

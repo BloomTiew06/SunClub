@@ -12,7 +12,7 @@
         <p class="desc"><%= c.description %></p>
         <p class="facts"><%= c.members %> <%= c.members == 1 ? 'member' : 'members' %>, <%= c.upcoming %> upcoming <%= c.upcoming == 1 ? 'event' : 'events' %></p>
       </div>
-      <% if (user) { %>
+      <% if (user && !clubAccount) { %>
         <% if (mine.has(c.id)) { %>
           <button class="btn btn-ghost btn-sm" type="button" data-action="/api/clubs/<%= c.id %>/membership" data-method="DELETE" data-reload aria-label="Leave <%= c.name %>">Joined</button>
         <% } else { %>

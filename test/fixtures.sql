@@ -6,7 +6,7 @@ INSERT INTO users (id, name, email, password_hash, role) VALUES
  (2, 'Hannah Lee',              'sacc@sunclub.test',           '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'student'),
  (3, 'Arjun Menon',             'awsbuilders@sunclub.test',    '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'student'),
  (4, 'Farah Idris',             'gdgoc@sunclub.test',          '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'student'),
- (5, 'Tiew Ying Er',            'yinger@student.sunclub.test', '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'student'),
+ (5, 'John Tan',                'john@student.sunclub.test',   '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'student'),
  (6, 'Nur Aisyah Binti Rahman', 'aisyah@student.sunclub.test', '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'student'),
  (7, 'Daniel Lim Wei Jie',      'daniel@student.sunclub.test', '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'student'),
  (8, 'Priya Nair',              'priya@student.sunclub.test',  '$2b$10$BEjT.kpGmBW9KA7e3gsOhe4a.hM65UJMAcnZZBQ054.3YJrxLF.Cy', 'student'),

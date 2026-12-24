@@ -81,9 +81,9 @@ router.post('/api/auth/login', async (req, res) => {
   }
   attempts.delete(key);
   setLoginCookie(res, user);
-  // A club account goes to its club's dashboard unless it was sent to log in from a specific page.
+  // A club account always opens on its club's dashboard, unless it was sent to log in from a management page.
   let redirect = safeNext(body.next);
-  if (user.role === 'club' && user.club_id && redirect === '/') redirect = `/manage/${user.club_id}`;
+  if (user.role === 'club' && user.club_id && !redirect.startsWith('/manage')) redirect = `/manage/${user.club_id}`;
   res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role }, redirect });
 });
 
