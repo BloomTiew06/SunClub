@@ -40,6 +40,27 @@ INSERT INTO events (id, club_id, title, description, venue, start_time, capacity
   'Draft: date and room still being confirmed.',
   'Lab 3', TIMESTAMP(CURDATE()) + INTERVAL 12 DAY + INTERVAL 7 HOUR, 25, 'draft');
 
+-- January 2027 events, on fixed dates (times in UTC; 06:00 UTC = 2:00 pm in Malaysia).
+INSERT INTO events (id, club_id, title, description, venue, start_time, capacity, status) VALUES
+ (6, 1, 'New Year Coding Challenge Kickoff',
+  'Start the year with a four-week coding challenge. Solve one problem a week and climb the leaderboard. Prizes for the top three.',
+  'LT2', '2027-01-08 11:00:00', 80, 'published'),
+ (7, 2, 'Welcome Back Fair',
+  'Meet the clubs, collect freebies and sign up for activities for the new semester. Open to all students.',
+  'Main Plaza', '2027-01-11 02:00:00', 400, 'published'),
+ (8, 1, 'Cloud Computing Crash Course: AWS Basics',
+  'A hands-on introduction to EC2, S3 and RDS. Bring a laptop; AWS Academy accounts are provided.',
+  'Lab 5', '2027-01-15 06:00:00', 40, 'published'),
+ (9, 1, 'Python for Data Analysis',
+  'Load, clean and chart a real data set with pandas. No prior Python experience needed.',
+  'Lab 3', '2027-01-20 06:00:00', 35, 'published'),
+ (10, 2, 'Lunar New Year Lantern Workshop',
+  'Make your own paper lantern ahead of the Lunar New Year celebrations. Materials provided.',
+  'Student Lounge', '2027-01-23 07:00:00', 50, 'published'),
+ (11, 2, 'Student Welfare Forum',
+  'Share feedback on mental health support, financial aid and campus safety with the council and university staff.',
+  'Auditorium', '2027-01-27 08:00:00', 150, 'published');
+
 INSERT INTO registrations (event_id, user_id, ticket_code) VALUES (1, 4, 'K7QX42MDPA');
 
 INSERT INTO merch_items (id, club_id, name, price, sizes, open_until) VALUES
