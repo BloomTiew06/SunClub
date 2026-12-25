@@ -1,0 +1,132 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: SunClub data and storage - RDS MySQL, S3 files bucket and app log group.
+
+# Deployed by deploy-data.sh, which first creates the Parameter Store secrets.
+
+Parameters:
+  PrivateSubnets:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: PrivateSubnets output of the sunclub stack
+  DbSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: DbSecurityGroupId output of the sunclub stack
+  DbUsername:
+    Type: String
+    Default: sunclub_admin
+    Description: Must match /sunclub/db/username in Parameter Store
+
+Resources:
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: SunClub private subnets in two AZs
+      SubnetIds: !Ref PrivateSubnets
+      Tags:
+        - { Key: Project, Value: SunClub }
+
+  # Refuses any connection that is not encrypted.
+  DbParameterGroup:
+    Type: AWS::RDS::DBParameterGroup
+    Properties:
+      Description: SunClub MySQL 8.4 with TLS required
+      Family: mysql8.4
+      Parameters:
+        require_secure_transport: '1'
+      Tags:
+        - { Key: Project, Value: SunClub }
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      DBInstanceIdentifier: sunclub-db
+      Engine: mysql
+      # 8.0 is past standard support on RDS and would add Extended Support charges.
+      EngineVersion: '8.4'
+      EngineLifecycleSupport: open-source-rds-extended-support-disabled
+      DBInstanceClass: db.t3.micro
+      AllocatedStorage: '20'
+      # Learner Lab supports gp2 only for RDS.
+      StorageType: gp2
+      StorageEncrypted: true
+      DBName: sunclub
+      MasterUsername: !Ref DbUsername
+      # Read from Parameter Store at deploy time, so the password never appears in the template.
+      MasterUserPassword: '{{resolve:ssm-secure:/sunclub/db/password}}'
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      DBParameterGroupName: !Ref DbParameterGroup
+      VPCSecurityGroups: [!Ref DbSecurityGroupId]
+      AvailabilityZone: !Sub '${AWS::Region}a'
+      MultiAZ: false
+      PubliclyAccessible: false
+      BackupRetentionPeriod: 7
+      CopyTagsToSnapshot: true
+      MonitoringInterval: 0
+      Tags:
+        - { Key: Project, Value: SunClub }
+
+  FilesBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub 'sunclub-files-${AWS::AccountId}'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      VersioningConfiguration: { Status: Enabled }
+      # Browsers upload straight to S3 with presigned requests. The origin is open because
+      # the load balancer address changes each time it is recreated.
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [POST, GET]
+            AllowedOrigins: ['*']
+            AllowedHeaders: ['*']
+            MaxAge: 3000
+      LifecycleConfiguration:
+        Rules:
+          - Id: delete-exports-after-30-days
+            Status: Enabled
+            Prefix: exports/
+            ExpirationInDays: 30
+          - Id: tidy-old-versions
+            Status: Enabled
+            NoncurrentVersionExpiration: { NoncurrentDays: 30 }
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 }
+      Tags:
+        - { Key: Project, Value: SunClub }
+
+  FilesBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FilesBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyUnencryptedConnections
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource: [!GetAtt FilesBucket.Arn, !Sub '${FilesBucket.Arn}/*']
+            Condition: { Bool: { aws:SecureTransport: false } }
+
+  AppLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /sunclub/app
+      RetentionInDays: 14
+      Tags:
+        - { Key: Project, Value: SunClub }
+
+Outputs:
+  DbHost: { Value: !GetAtt Database.Endpoint.Address }
+  DbIdentifier: { Value: !Ref Database }
+  BucketName: { Value: !Ref FilesBucket }
