@@ -1,0 +1,133 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: SunClub monitoring - SNS alerts, CloudWatch alarms and dashboard.
+
+# Deployed by session-start.sh, because the load balancer's name changes each time it is recreated.
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Receives alarm emails after confirming the subscription
+  AsgName: { Type: String, Default: sunclub-asg }
+  DbIdentifier: { Type: String, Default: sunclub-db }
+  LoadBalancerFullName: { Type: String }
+  TargetGroupFullName: { Type: String }
+
+Resources:
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: sunclub-alerts
+      Tags:
+        - { Key: Project, Value: SunClub }
+
+  AlertsEmail:
+    Type: AWS::SNS::Subscription
+    Properties: { TopicArn: !Ref AlertsTopic, Protocol: email, Endpoint: !Ref AlertEmail }
+
+  # SunClub is one Node.js process on two vCPUs, so an instance tops out near 50% CPU
+  # (about 45% in the load test on 23 Dec 2026).
+  # Scaling starts at 35%; staying above 40% means scaling is not keeping up.
+  HighCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: sunclub-high-cpu
+      AlarmDescription: Average CPU of the app servers above 40% for 5 minutes
+      Namespace: AWS/EC2
+      MetricName: CPUUtilization
+      Dimensions: [{ Name: AutoScalingGroupName, Value: !Ref AsgName }]
+      Statistic: Average
+      Period: 60
+      EvaluationPeriods: 5
+      Threshold: 40
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
+      OKActions: [!Ref AlertsTopic]
+
+  UnhealthyTargetsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: sunclub-unhealthy-targets
+      AlarmDescription: At least one app server failing health checks for 2 minutes
+      Namespace: AWS/ApplicationELB
+      MetricName: UnHealthyHostCount
+      Dimensions:
+        - { Name: LoadBalancer, Value: !Ref LoadBalancerFullName }
+        - { Name: TargetGroup, Value: !Ref TargetGroupFullName }
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 2
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
+      OKActions: [!Ref AlertsTopic]
+
+  ServerErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: sunclub-server-errors
+      AlarmDescription: More than 10 HTTP 5xx responses in 5 minutes, from the app or the load balancer
+      Metrics:
+        - Id: total
+          Expression: FILL(app,0)+FILL(alb,0)
+          Label: 5xx responses
+        - Id: app
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/ApplicationELB
+              MetricName: HTTPCode_Target_5XX_Count
+              Dimensions: [{ Name: LoadBalancer, Value: !Ref LoadBalancerFullName }]
+            Period: 300
+            Stat: Sum
+        - Id: alb
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/ApplicationELB
+              MetricName: HTTPCode_ELB_5XX_Count
+              Dimensions: [{ Name: LoadBalancer, Value: !Ref LoadBalancerFullName }]
+            Period: 300
+            Stat: Sum
+      EvaluationPeriods: 1
+      Threshold: 10
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
+
+  DatabaseStorageAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: sunclub-db-storage
+      AlarmDescription: Less than 2 GB of database storage left
+      Namespace: AWS/RDS
+      MetricName: FreeStorageSpace
+      Dimensions: [{ Name: DBInstanceIdentifier, Value: !Ref DbIdentifier }]
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 2147483648
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
+
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: SunClub
+      DashboardBody: !Sub |
+        {"widgets":[
+          {"type":"metric","x":0,"y":0,"width":8,"height":6,"properties":{"title":"App servers in service","region":"${AWS::Region}","period":60,"stat":"Average","yAxis":{"left":{"min":0,"max":5}},"metrics":[["AWS/AutoScaling","GroupInServiceInstances","AutoScalingGroupName","${AsgName}"],[".","GroupDesiredCapacity",".","."]]}},
+          {"type":"metric","x":8,"y":0,"width":8,"height":6,"properties":{"title":"Average CPU (scales at 35%)","region":"${AWS::Region}","period":60,"stat":"Average","yAxis":{"left":{"min":0,"max":100}},"annotations":{"horizontal":[{"label":"Scaling target","value":35}]},"metrics":[["AWS/EC2","CPUUtilization","AutoScalingGroupName","${AsgName}"]]}},
+          {"type":"metric","x":16,"y":0,"width":8,"height":6,"properties":{"title":"Healthy and unhealthy servers","region":"${AWS::Region}","period":60,"stat":"Maximum","yAxis":{"left":{"min":0}},"metrics":[["AWS/ApplicationELB","HealthyHostCount","TargetGroup","${TargetGroupFullName}","LoadBalancer","${LoadBalancerFullName}"],[".","UnHealthyHostCount",".",".",".","."]]}},
+          {"type":"metric","x":0,"y":6,"width":8,"height":6,"properties":{"title":"Requests per minute","region":"${AWS::Region}","period":60,"stat":"Sum","metrics":[["AWS/ApplicationELB","RequestCount","LoadBalancer","${LoadBalancerFullName}"]]}},
+          {"type":"metric","x":8,"y":6,"width":8,"height":6,"properties":{"title":"Response time (seconds)","region":"${AWS::Region}","period":60,"metrics":[["AWS/ApplicationELB","TargetResponseTime","LoadBalancer","${LoadBalancerFullName}",{"stat":"Average","label":"Average"}],["...",{"stat":"p95","label":"p95"}]]}},
+          {"type":"metric","x":16,"y":6,"width":8,"height":6,"properties":{"title":"5xx errors","region":"${AWS::Region}","period":60,"stat":"Sum","metrics":[["AWS/ApplicationELB","HTTPCode_Target_5XX_Count","LoadBalancer","${LoadBalancerFullName}"],[".","HTTPCode_ELB_5XX_Count",".","."]]}},
+          {"type":"metric","x":0,"y":12,"width":8,"height":6,"properties":{"title":"Database CPU","region":"${AWS::Region}","period":60,"stat":"Average","metrics":[["AWS/RDS","CPUUtilization","DBInstanceIdentifier","${DbIdentifier}"]]}},
+          {"type":"metric","x":8,"y":12,"width":8,"height":6,"properties":{"title":"Database connections","region":"${AWS::Region}","period":60,"stat":"Average","metrics":[["AWS/RDS","DatabaseConnections","DBInstanceIdentifier","${DbIdentifier}"]]}},
+          {"type":"metric","x":16,"y":12,"width":8,"height":6,"properties":{"title":"Database free storage (bytes)","region":"${AWS::Region}","period":300,"stat":"Average","metrics":[["AWS/RDS","FreeStorageSpace","DBInstanceIdentifier","${DbIdentifier}"]]}}
+        ]}
+
+Outputs:
+  AlertsTopicArn: { Value: !Ref AlertsTopic }

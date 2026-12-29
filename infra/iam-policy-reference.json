@@ -1,0 +1,29 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AppFiles",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::sunclub-files-ACCOUNT_ID/*"
+    },
+    {
+      "Sid": "BucketCheck",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::sunclub-files-ACCOUNT_ID"
+    },
+    {
+      "Sid": "AppSecrets",
+      "Effect": "Allow",
+      "Action": ["ssm:GetParameter", "ssm:GetParameters"],
+      "Resource": "arn:aws:ssm:us-east-1:ACCOUNT_ID:parameter/sunclub/*"
+    },
+    {
+      "Sid": "AppLogs",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams", "logs:PutRetentionPolicy"],
+      "Resource": "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/sunclub/app:*"
+    }
+  ]
+}
