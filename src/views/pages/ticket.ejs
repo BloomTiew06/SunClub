@@ -18,7 +18,7 @@
       <% if (ticket.status === 'registered') { %>
         <div class="qr"><img src="/files/ticket/<%= ticket.id %>" alt="QR code for ticket <%= ticketCode(ticket.ticket_code) %>" width="196" height="196"></div>
         <div class="ticket-code"><%= ticketCode(ticket.ticket_code) %></div>
-        <p class="ticket-note">Show this at the door. If the camera can't read it, the committee can type the code.</p>
+        <p class="ticket-note">Show this at the door. If the camera can't read it, the club can type the code.</p>
         <% if (ticket.checked_in_at) { %><p class="ticket-done">Checked in at <%= t.time(ticket.checked_in_at) %></p><% } %>
       <% } else { %>
         <p class="ticket-note">This registration was cancelled. <a href="/events/<%= ticket.event_id %>">Register again</a> if there are seats left.</p>

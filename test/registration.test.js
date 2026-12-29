@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const h = require('./helpers');
 const db = require('../src/db');
 const s3 = require('../src/s3');
+const { pngFor } = require('../src/services/qr');
 
 let app;
 before(async () => { app = await h.setup(); });
@@ -36,8 +37,21 @@ test('E3 and E4: registering twice returns the same ticket, and the QR is writte
   const page = await s.get(`/tickets/${regId}`);
   assert.equal(page.status, 200);
   assert.match(page.text, new RegExp(`/files/ticket/${regId}`));
-  const file = await s.get(`/files/ticket/${regId}`);
-  assert.equal(file.status, 302);
+  const file = await s.get(`/files/ticket/${regId}`).buffer(true);
+  assert.equal(file.status, 200);
+  assert.equal(file.headers['content-type'], 'image/png');
+  assert.deepEqual(file.body, await s3.getBytes(row.qr_key)); // served from the S3 copy
+});
+
+test('E4: the QR image still shows when it cannot be read from S3', async () => {
+  const id = await newEvent(5);
+  const s = await h.login(h.USERS.student(9));
+  const reg = (await s.post(`/api/events/${id}/registration`).send({})).body.registration;
+  await db.query('UPDATE registrations SET qr_key = ? WHERE id = ?', ['tickets/missing-object.png', reg.id]);
+  const file = await s.get(`/files/ticket/${reg.id}`).buffer(true);
+  assert.equal(file.status, 200);
+  assert.equal(file.headers['content-type'], 'image/png');
+  assert.deepEqual(file.body, await pngFor(reg.ticketCode)); // drawn from the ticket code instead
 });
 
 test('E2: with 1 seat left, 2 simultaneous registrations give exactly 1 ticket', async () => {

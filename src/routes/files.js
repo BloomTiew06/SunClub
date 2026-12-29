@@ -7,7 +7,8 @@ const s3 = require('../s3');
 const { idParam } = require('../lib/validate');
 const { notFound, forbidden } = require('../lib/errors');
 const { requireAuth, isClubAdmin } = require('../middleware/auth');
-const { ensureQr } = require('../services/qr');
+const { ensureQr, pngFor } = require('../services/qr');
+const logger = require('../lib/logger');
 
 const router = express.Router();
 const PUBLIC_TTL = 15 * 60;
@@ -47,9 +48,19 @@ router.get('/files/ticket/:id', requireAuth, async (req, res) => {
   if (!reg) throw notFound();
   if (reg.user_id !== req.user.id && !(await isClubAdmin(req.user.id, reg.club_id))) throw forbidden('You cannot view this ticket.');
   if (reg.status !== 'registered') throw notFound('This ticket was cancelled.');
-  const key = reg.qr_key || (await ensureQr(reg));
-  if (!key) throw Object.assign(new Error('QR not available'), { code: 'ECONNREFUSED' });
-  await redirectTo(res, key, PRIVATE_TTL, false);
+  // The QR image is stored in S3 (tickets/{id}.png) and served from there. The app sends the bytes
+  // itself rather than redirecting, so the ticket still shows when S3 is unreachable or the
+  // credentials have expired: it then draws the same QR from the ticket code.
+  let png;
+  try {
+    const key = reg.qr_key || (await ensureQr(reg));
+    if (key) png = await s3.getBytes(key);
+  } catch (err) {
+    logger.warn({ requestId: req.id, registrationId: reg.id, err: err.name }, 'QR not read from S3; drawing it from the ticket code');
+  }
+  if (!png) png = await pngFor(reg.ticket_code);
+  res.setHeader('Cache-Control', 'private, max-age=300');
+  res.type('image/png').send(png);
 });
 
 // Payment proof: the ordering student and that club's admins.

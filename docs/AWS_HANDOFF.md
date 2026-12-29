@@ -9,7 +9,7 @@ This document is for the team member deploying SunClub on AWS. The application i
 | P0 features (A1 to A3, C1, E1 to E5, M1 to M4, X1, D1, H1, F1) | Complete |
 | P1 features (check-in scanner, "Served by" footer, pickup collected, login rate limit) | Complete |
 | Additions after the specification (club accounts, appointed club admins, laptop layouts) | Complete |
-| Automated tests (`npm test`) | 45 of 45 pass |
+| Automated tests (`npm test`) | 46 of 46 pass |
 | Production simulation (two instances under pm2, emulated S3 and Parameter Store) | Passed, see section 7 |
 
 ## 2. What AWS must provide
