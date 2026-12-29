@@ -63,11 +63,6 @@ async function firstBytes(key, n = 16) {
   return Buffer.from(await out.Body.transformToByteArray());
 }
 
-async function getBytes(key) {
-  const out = await s3().send(new GetObjectCommand({ Bucket: config.bucket, Key: key }));
-  return Buffer.from(await out.Body.transformToByteArray());
-}
-
 async function put(key, body, contentType) {
   await s3().send(new PutObjectCommand({ Bucket: config.bucket, Key: key, Body: body, ContentType: contentType }));
 }
@@ -80,4 +75,4 @@ async function headBucket() {
   await s3().send(new HeadBucketCommand({ Bucket: config.bucket }));
 }
 
-module.exports = { s3, publicOrigin, presignUpload, presignDownload, head, firstBytes, getBytes, put, remove, headBucket };
+module.exports = { s3, publicOrigin, presignUpload, presignDownload, head, firstBytes, put, remove, headBucket };

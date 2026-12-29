@@ -37,10 +37,8 @@ test('E3 and E4: registering twice returns the same ticket, and the QR is writte
   const page = await s.get(`/tickets/${regId}`);
   assert.equal(page.status, 200);
   assert.match(page.text, new RegExp(`/files/ticket/${regId}`));
-  const file = await s.get(`/files/ticket/${regId}`).buffer(true);
-  assert.equal(file.status, 200);
-  assert.equal(file.headers['content-type'], 'image/png');
-  assert.deepEqual(file.body, await s3.getBytes(row.qr_key)); // served from the S3 copy
+  const file = await s.get(`/files/ticket/${regId}`);
+  assert.equal(file.status, 302); // presigned link to the S3 copy
 });
 
 test('E4: the QR image still shows when it cannot be read from S3', async () => {
