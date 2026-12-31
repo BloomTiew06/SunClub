@@ -59,18 +59,24 @@ async function main() {
       console.log('Warning: platform admin password is the demo password. Set ADMIN_PASSWORD for a shared deployment.');
     }
 
+    // Orders marked 'seed:proof' in seed.sql get a sample receipt in S3.
     const s3 = require('../src/s3');
+    const [orders] = await conn.query(
+      "SELECT o.id, o.total, u.name FROM orders o JOIN users u ON u.id = o.user_id WHERE o.payment_proof_key = 'seed:proof'");
+    let uploaded = 0;
     try {
-      const [orders] = await conn.query(
-        'SELECT o.id, o.total, u.name FROM orders o JOIN users u ON u.id = o.user_id WHERE o.item_id = 1');
       for (const o of orders) {
         const key = `payments/${o.id}/${crypto.randomUUID()}.pdf`;
         await s3.put(key, receiptPdf(`SC${o.id}`, `RM ${Number(o.total).toFixed(2)}`, o.name), 'application/pdf');
         await conn.query('UPDATE orders SET payment_proof_key = ? WHERE id = ?', [key, o.id]);
+        uploaded += 1;
       }
-      console.log(`Uploaded ${orders.length} sample payment proof(s) to S3.`);
+      console.log(`Uploaded ${uploaded} sample payment proof(s) to S3.`);
     } catch (err) {
-      console.log(`Skipped sample payment proofs (S3 not reachable: ${err.name}).`);
+      console.log(`Skipped ${orders.length - uploaded} sample payment proof(s) (S3 not reachable: ${err.name}).`);
+    } finally {
+      // Without S3 the marked orders keep their status but have no receipt to open.
+      await conn.query("UPDATE orders SET payment_proof_key = NULL WHERE payment_proof_key = 'seed:proof'");
     }
     console.log('Seed loaded. Demo password for every account: sunclub123');
   } finally {

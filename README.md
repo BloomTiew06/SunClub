@@ -91,11 +91,22 @@ npm run seed
 
 All demo accounts use the password `sunclub123`.
 
-| Account | Email |
-| --- | --- |
-| Sunway Tech Club (STC) club account | stc@sunclub.test |
-| Sunway University Student Council (SUSC) club account | susc@sunclub.test |
-| Student (John Tan) | john@student.sunclub.test |
+| Account | Email | Notes |
+| --- | --- | --- |
+| Sunway Tech Club (STC) club account | stc@sunclub.test | |
+| Sunway University Student Council (SUSC) club account | susc@sunclub.test | |
+| Sunway Photography Society (SPS) club account | sps@sunclub.test | |
+| Sunway Music Club (SMC) club account | smc@sunclub.test | |
+| Sunway Esports Club (SEC) club account | sec@sunclub.test | |
+| John Tan | john@student.sunclub.test | Student with tickets and orders |
+| Nur Aisyah Rahman | aisyah@student.sunclub.test | Student, admin of STC and SUSC |
+| Muhammad Haziq | haziq@student.sunclub.test | Student, admin of SMC and SEC |
+| Daniel Lim | daniel@student.sunclub.test | Student, admin of STC |
+| Priya Nair | priya@student.sunclub.test | Student, admin of SPS |
+
+Other students: chloe, arjun, meiling, farah, ethan and hana, each `@student.sunclub.test`.
+
+The demo data includes events from all five clubs, most of them between 2 and 9 January 2027, with a full event (Acoustic Jam Session), a cancelled event and a draft, a past event with check-ins, and merchandise orders in every state: awaiting payment, waiting for review, approved, rejected and collected. Events created relative to the load date always fall in the coming days.
 
 SunClub has two ways to manage a club:
 
@@ -108,7 +119,7 @@ SunClub has two ways to manage a club:
 | Edit the club profile | Yes | No |
 | Register, order and join clubs | No | Yes |
 
-A club can have several admins, and one student can be an admin of several clubs. A student who manages more than one club chooses which one to manage from the Manage page. To try this, log in as `stc@sunclub.test`, open **Admins** and appoint `john@student.sunclub.test`.
+A club can have several admins, and one student can be an admin of several clubs. A student who manages more than one club chooses which one to manage from the Manage page. To see this, log in as `aisyah@student.sunclub.test` and open **Manage**.
 
 ## Tests
 
