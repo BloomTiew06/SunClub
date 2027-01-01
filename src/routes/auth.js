@@ -2,6 +2,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
+const logger = require('../lib/logger');
 const { z, parse } = require('../lib/validate');
 const { AppError } = require('../lib/errors');
 const { setLoginCookie, clearLoginCookie } = require('../middleware/auth');
@@ -31,7 +32,14 @@ function recordFailure(key) {
   if (attempts.size > 10_000) attempts.clear();
 }
 
+// Security events for CloudWatch (see LoginFailuresFilter in infra/monitoring.yaml).
+// Never log the password or the email address here.
+function logLoginProblem(event, req, userId = null) {
+  logger.warn({ event, requestId: req.id, ip: req.ip, userId }, 'login refused');
+}
+
 router.get('/signup', (req, res) => {
+  //const logger = require('../lib/logger');
   if (req.user) return res.redirect(safeNext(req.query.next));
   res.render('pages/signup', { title: 'Create your account', next: safeNext(req.query.next) });
 });
@@ -66,11 +74,16 @@ router.post('/api/auth/signup', async (req, res) => {
 router.post('/api/auth/login', async (req, res) => {
   const body = parse(z.object({ email, password: z.string().min(1).max(200), next: z.string().max(500).optional() }), req.body);
   const key = `${req.ip}|${body.email}`;
-  if (limited(key)) throw new AppError(429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Wait 15 minutes and try again.');
+  //if (limited(key)) throw new AppError(429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Wait 15 minutes and try again.');
+    if (limited(key)) {
+    logLoginProblem('login_blocked', req);
+    throw new AppError(429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Wait 15 minutes and try again.');
+  }
   const user = await db.one('SELECT id, name, email, role, club_id, password_hash FROM users WHERE email = ?', [body.email]);
   const ok = user ? await bcrypt.compare(body.password, user.password_hash) : await bcrypt.compare(body.password, DUMMY_HASH);
   if (!ok) {
     recordFailure(key);
+        logLoginProblem('login_failed', req, user?.id);
     // Development only: print the real reason in the terminal. Never sent to the browser or logged in production.
     if (process.env.NODE_ENV !== 'production') {
       console.log(user
