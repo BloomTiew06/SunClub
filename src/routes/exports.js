@@ -1,5 +1,5 @@
 'use strict';
-// X1: CSV exports, stored under exports/{clubId}/ and downloaded through a 5-minute link.
+// CSV exports, stored under exports/{clubId}/ and downloaded through a 5-minute link.
 const express = require('express');
 const db = require('../db');
 const { idParam } = require('../lib/validate');

@@ -24,7 +24,7 @@ router.get('/orders/:id', requireAuth, async (req, res) => {
   });
 });
 
-// M3: the student confirms the upload; the server checks the object exists, with the right size and type, before saving the key.
+// The student confirms the upload; the server checks the object exists, with the right size and type, before saving the key.
 router.post('/api/orders/:id/proof', requireAuth, async (req, res) => {
   const { order, isOwner } = await orders.loadForUser(idParam(req), req.user);
   if (!isOwner) throw forbidden('Only the student who placed this order can upload its payment proof.');
@@ -43,7 +43,7 @@ async function loadForReview(req) {
   return order;
 }
 
-// M4: approve only with a proof; reject needs a reason the student can see.
+// Approve only with a proof; reject needs a reason the student can see.
 router.post('/api/orders/:id/approve', requireAuth, async (req, res) => {
   const order = await loadForReview(req);
   if (!order.payment_proof_key) throw new AppError(409, 'NO_PROOF', 'This order has no payment proof yet, so it cannot be approved.');

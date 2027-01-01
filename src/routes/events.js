@@ -10,7 +10,7 @@ const files = require('../services/files');
 
 const router = express.Router();
 
-// Home: upcoming published events (E1). Tabs: this week, my clubs, all upcoming.
+// Home: upcoming published events. Tabs: this week, my clubs, all upcoming.
 router.get('/', async (req, res) => {
   const tab = ['week', 'mine', 'all'].includes(req.query.tab) ? req.query.tab : 'week';
   let list;
@@ -50,7 +50,7 @@ const eventBody = z.object({
   capacity: z.coerce.number().int().min(1, 'must be at least 1').max(2000, 'must be 2000 or fewer'),
 });
 
-// E1: create as a draft. Students cannot see it until it is published.
+// Create as a draft. Students cannot see it until it is published.
 router.post('/api/clubs/:id/events', requireAuth, async (req, res) => {
   const clubId = idParam(req);
   await assertClubAdmin(req.user, clubId);

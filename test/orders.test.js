@@ -14,7 +14,7 @@ async function placeOrder(agent, itemId = 1, body = { quantity: 2 }) {
   return res.body.order.id;
 }
 
-test('M2: the total comes from the stored price, not the browser', async () => {
+test('the total comes from the stored price, not the browser', async () => {
   const s = await h.login(h.USERS.student(1));
   const res = await s.post('/api/merch/1/orders').send({ quantity: 3, total: '0.01', price: 1 });
   assert.equal(res.status, 201);
@@ -24,7 +24,7 @@ test('M2: the total comes from the stored price, not the browser', async () => {
   assert.equal((await s.post('/api/merch/1/orders').send({ quantity: 6 })).status, 400);
 });
 
-test('M2: sizes are checked and orders after the closing date are refused', async () => {
+test('sizes are checked and orders after the closing date are refused', async () => {
   const s = await h.login(h.USERS.student(1));
   const bad = await s.post('/api/merch/2/orders').send({ quantity: 1, size: 'XXL' });
   assert.equal(bad.status, 400);
@@ -35,7 +35,7 @@ test('M2: sizes are checked and orders after the closing date are refused', asyn
   await db.query('UPDATE merch_items SET open_until = UTC_TIMESTAMP() + INTERVAL 5 DAY WHERE id = 2');
 });
 
-test('M3: presign refuses a file over 5 MB and a wrong type', async () => {
+test('presign refuses a file over 5 MB and a wrong type', async () => {
   const s = await h.login(h.USERS.student(1));
   const orderId = await placeOrder(s);
   const big = await s.post('/api/uploads/presign').send({ purpose: 'payment_proof', recordId: orderId, contentType: 'image/jpeg', size: 6 * 1024 * 1024 });
@@ -46,7 +46,7 @@ test('M3: presign refuses a file over 5 MB and a wrong type', async () => {
   assert.equal(exe.status, 422);
 });
 
-test('M3: upload straight to S3, then the server confirms the file before saving the key', async () => {
+test('upload straight to S3, then the server confirms the file before saving the key', async () => {
   const s = await h.login(h.USERS.student(1));
   const orderId = await placeOrder(s);
   const pre = await s.post('/api/uploads/presign').send({ purpose: 'payment_proof', recordId: orderId, contentType: 'image/png', size: h.PNG.length });
@@ -70,7 +70,7 @@ test('M3: upload straight to S3, then the server confirms the file before saving
   assert.equal(wrong.status, 400);
 });
 
-test('M3: a .exe renamed to .jpg is refused after upload and deleted', async () => {
+test('a .exe renamed to .jpg is refused after upload and deleted', async () => {
   const s = await h.login(h.USERS.student(2));
   const orderId = await placeOrder(s);
   const exe = Buffer.concat([Buffer.from('MZ'), Buffer.alloc(200, 0x90)]);
@@ -84,7 +84,7 @@ test('M3: a .exe renamed to .jpg is refused after upload and deleted', async () 
   assert.equal(await s3.head(pre.body.upload.key), null);
 });
 
-test("F1: a student editing the order ID in a proof link gets 403", async () => {
+test("a student editing the order ID in a proof link gets 403", async () => {
   const other = await h.login(h.USERS.student(3));
   assert.equal((await other.get('/files/proof/1042')).status, 403);
   assert.equal((await other.get('/orders/1042')).status, 403);
@@ -98,7 +98,7 @@ test("F1: a student editing the order ID in a proof link gets 403", async () => 
   assert.match(view.headers.location, /X-Amz-Expires=300/);
 });
 
-test('M4: approving an order with no proof is refused; reject needs a reason the student sees', async () => {
+test('approving an order with no proof is refused; reject needs a reason the student sees', async () => {
   const s = await h.login(h.USERS.student(4));
   const orderId = await placeOrder(s);
   const admin = await h.login(h.USERS.sacc);
@@ -112,7 +112,7 @@ test('M4: approving an order with no proof is refused; reject needs a reason the
   assert.match(page.text, /Reference missing/);
 });
 
-test('M4 and P1-3: approve with a proof, then mark pickup by order reference', async () => {
+test('approve with a proof, then mark pickup by order reference', async () => {
   const admin = await h.login(h.USERS.sacc);
   assert.equal((await admin.post('/api/orders/1047/approve').send({})).status, 200);
   const pickup = await admin.post('/api/clubs/1/scan').send({ code: 'sc1047' });
@@ -124,7 +124,7 @@ test('M4 and P1-3: approve with a proof, then mark pickup by order reference', a
   assert.equal(notApproved.status, 409);
 });
 
-test('X1: CSV exports are stored under exports/{clubId}/ and downloaded through a 5-minute link', async () => {
+test('CSV exports are stored under exports/{clubId}/ and downloaded through a 5-minute link', async () => {
   const admin = await h.login(h.USERS.sacc);
   const attendees = await admin.get('/api/events/1/attendees.csv');
   assert.equal(attendees.status, 302);

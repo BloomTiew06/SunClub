@@ -33,7 +33,7 @@ router.get('/clubs/:id', async (req, res) => {
   res.render('pages/club', { title: club.name, club, list, merch, member, canManage });
 });
 
-// C1: join and leave are instant.
+// Join and leave are instant.
 router.post('/api/clubs/:id/membership', requireAuth, async (req, res) => {
   assertPersonalAccount(req.user, 'join clubs');
   const club = await db.one('SELECT id FROM clubs WHERE id = ?', [idParam(req)]);

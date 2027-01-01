@@ -1,6 +1,6 @@
 'use strict';
 // Pages never contain S3 URLs. They link here; the server runs the ownership check,
-// then redirects to a short-lived presigned link (F1).
+// then redirects to a short-lived presigned link.
 const express = require('express');
 const db = require('../db');
 const s3 = require('../s3');

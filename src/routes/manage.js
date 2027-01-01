@@ -28,7 +28,7 @@ router.get('/manage', requireAuth, async (req, res) => {
   res.render('manage/choose', { title: 'Your clubs', clubs: rows });
 });
 
-// D1: registrations vs capacity per event; orders per item and status.
+// Registrations vs capacity per event; orders per item and status.
 router.get('/manage/:clubId', requireAuth, requireClubAdmin(), async (req, res) => {
   const club = await loadClub(idParam(req, 'clubId'));
   if (!club) throw notFound();
@@ -129,7 +129,7 @@ router.get('/manage/:clubId/scanner', requireAuth, requireClubAdmin(), async (re
   res.redirect(`/manage/${clubId}/events`);
 });
 
-// P1-1: committee check-in page.
+// Check-in page for the club's admins.
 router.get('/manage/events/:id/checkin', requireAuth, async (req, res) => {
   const event = await events.findForAdmin(idParam(req), req.user);
   const [{ checked }] = await db.query(
@@ -137,7 +137,7 @@ router.get('/manage/events/:id/checkin', requireAuth, async (req, res) => {
   res.render('manage/checkin', { title: 'Check-in', event, checked });
 });
 
-// P1-1 check in by ticket code, P1-3 mark merch pickup by order reference.
+// Check in by ticket code, or mark a merch pickup by order reference.
 router.post('/api/clubs/:id/scan', requireAuth, async (req, res) => {
   const clubId = idParam(req);
   await assertClubAdmin(req.user, clubId);

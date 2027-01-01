@@ -46,7 +46,7 @@ const itemBody = z.object({
   }),
 });
 
-// M1: club admin lists an item; the photo is uploaded right after, through a presigned POST.
+// Club admin lists an item; the photo is uploaded right after, through a presigned POST.
 router.post('/api/clubs/:id/merch', requireAuth, async (req, res) => {
   const clubId = idParam(req);
   await assertClubAdmin(req.user, clubId);
@@ -79,7 +79,7 @@ router.patch('/api/merch/:id', requireAuth, async (req, res) => {
   res.json({ ok: true });
 });
 
-// M2: the total is calculated on the server from the stored price.
+// The total is calculated on the server from the stored price.
 router.post('/api/merch/:id/orders', requireAuth, async (req, res) => {
   assertPersonalAccount(req.user, 'order merch');
   const body = parse(z.object({

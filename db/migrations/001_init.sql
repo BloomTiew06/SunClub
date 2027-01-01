@@ -1,4 +1,4 @@
--- SunClub schema: design document Section 8.1 as MySQL 8 tables, with the club_admins fix.
+-- SunClub schema, based on design document Section 8.1, as MySQL 8 tables.
 -- Additions are marked "added". All times are UTC.
 
 CREATE TABLE users (
@@ -58,7 +58,7 @@ CREATE TABLE registrations (
   ticket_code   CHAR(10) NOT NULL UNIQUE,                                    -- added
   qr_key        VARCHAR(255),
   status        ENUM('registered','cancelled') NOT NULL DEFAULT 'registered',
-  checked_in_at DATETIME NULL,                                               -- P1 check-in
+  checked_in_at DATETIME NULL,                                               -- check-in time
   created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE (event_id, user_id),
   INDEX (event_id, status),
@@ -87,7 +87,7 @@ CREATE TABLE orders (
   payment_proof_key VARCHAR(255),
   status            ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
   reject_reason     VARCHAR(255) NULL,                                       -- added
-  collected_at      DATETIME NULL,                                           -- P1 pickup
+  collected_at      DATETIME NULL,                                           -- merch pickup time
   created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX (item_id, status),
   FOREIGN KEY (item_id) REFERENCES merch_items(id),

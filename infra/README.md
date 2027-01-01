@@ -63,7 +63,7 @@ All secrets were generated randomly inside AWS and stored as SecureStrings in Pa
 | Full shutdown and restart | All 304 accounts, 81 registrations and 3 orders still there on 25 Dec |
 | Retest on app version 7faf654, 25 Dec | Deployment check, 41 of 41 user-journey steps, storage test and three overbooking runs all passed |
 | Backup restore | `bash infra/restore-test.sh` |
-| Overbooking | See `docs/AWS_HANDOFF.md`, section 5 |
+| Overbooking | `bash infra/on-server.sh 'npm run seed:loadtest'`, then `node scripts/concurrency-test.js --event EVENT_ID --users 200 --base BASE` |
 
 ## Results, 23 to 25 December 2026
 

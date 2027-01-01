@@ -17,7 +17,7 @@ async function newEvent(capacity, startOffsetHours = 48) {
   return r.insertId;
 }
 
-test('E3 and E4: registering twice returns the same ticket, and the QR is written to S3', async () => {
+test('registering twice returns the same ticket, and the QR is written to S3', async () => {
   const id = await newEvent(10);
   const s = await h.login(h.USERS.student(1));
   const first = await s.post(`/api/events/${id}/registration`).send({});
@@ -41,7 +41,7 @@ test('E3 and E4: registering twice returns the same ticket, and the QR is writte
   assert.equal(file.status, 302); // presigned link to the S3 copy
 });
 
-test('E4: the QR image still shows when it cannot be read from S3', async () => {
+test('the QR image still shows when it cannot be read from S3', async () => {
   const id = await newEvent(5);
   const s = await h.login(h.USERS.student(9));
   const reg = (await s.post(`/api/events/${id}/registration`).send({})).body.registration;
@@ -52,7 +52,7 @@ test('E4: the QR image still shows when it cannot be read from S3', async () => 
   assert.deepEqual(file.body, await pngFor(reg.ticketCode)); // drawn from the ticket code instead
 });
 
-test('E2: with 1 seat left, 2 simultaneous registrations give exactly 1 ticket', async () => {
+test('with 1 seat left, 2 simultaneous registrations give exactly 1 ticket', async () => {
   const id = await newEvent(2);
   const early = await h.login(h.USERS.student(2));
   assert.equal((await early.post(`/api/events/${id}/registration`).send({})).status, 201);
@@ -65,7 +65,7 @@ test('E2: with 1 seat left, 2 simultaneous registrations give exactly 1 ticket',
   assert.equal(loser.body.error.message, 'This event is full.');
 });
 
-test('E2 under load: 25 simultaneous registrations for 10 seats give exactly 10 tickets', async () => {
+test('under load, 25 simultaneous registrations for 10 seats give exactly 10 tickets', async () => {
   const id = await newEvent(10);
   const agents = [];
   for (let n = 5; n < 30; n++) agents.push(await h.login(h.USERS.student(n)));
@@ -77,7 +77,7 @@ test('E2 under load: 25 simultaneous registrations for 10 seats give exactly 10 
   assert.equal(n, 10);
 });
 
-test('E5: cancelling frees the seat, and re-registering issues a new ticket code', async () => {
+test('cancelling frees the seat, and re-registering issues a new ticket code', async () => {
   const id = await newEvent(1);
   const a = await h.login(h.USERS.student(1));
   const b = await h.login(h.USERS.student(2));
@@ -104,14 +104,14 @@ test('registration closes at the start time and when the event is cancelled', as
   assert.equal((await s.post(`/api/events/${id}/registration`).send({})).body.error.code, 'REGISTRATION_CLOSED');
 });
 
-test("F1: a student cannot open another student's ticket or its QR", async () => {
+test("a student cannot open another student's ticket or its QR", async () => {
   const other = await h.login(h.USERS.aisyah);
   const mine = await db.one("SELECT id FROM registrations WHERE user_id = 5 AND event_id = 1");
   assert.equal((await other.get(`/tickets/${mine.id}`)).status, 403);
   assert.equal((await other.get(`/files/ticket/${mine.id}`)).status, 403);
 });
 
-test('P1-1: committee check-in by ticket code, once', async () => {
+test('committee check-in by ticket code, once', async () => {
   const reg = await db.one('SELECT ticket_code FROM registrations WHERE user_id = 5 AND event_id = 1');
   const admin = await h.login(h.USERS.sacc);
   const spaced = `${reg.ticket_code.slice(0, 5)} ${reg.ticket_code.slice(5)}`.toLowerCase();

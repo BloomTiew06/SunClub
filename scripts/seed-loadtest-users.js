@@ -1,5 +1,5 @@
 'use strict';
-// For JH's load test: 300 test students and an 80-seat test event.
+// For the load tests: 300 test students and an 80-seat test event.
 // Usage: LOADTEST_PASSWORD=... npm run seed:loadtest   (prints the event ID)
 // Running it again keeps the users and empties the test event's registrations.
 const bcrypt = require('bcryptjs');

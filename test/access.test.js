@@ -7,7 +7,7 @@ let app;
 before(async () => { app = await h.setup(); });
 after(h.teardown);
 
-test('A3: a student gets 403 on club-admin pages and APIs', async () => {
+test('a student gets 403 on club-admin pages and APIs', async () => {
   const s = await h.login(h.USERS.john);
   assert.equal((await s.get('/manage/1')).status, 403);
   assert.equal((await s.get('/manage/1/orders')).status, 403);
@@ -18,14 +18,14 @@ test('A3: a student gets 403 on club-admin pages and APIs', async () => {
   assert.equal((await s.get('/api/events/1/attendees.csv')).status, 403);
 });
 
-test('A3: a student gets 403 on platform-admin routes', async () => {
+test('a student gets 403 on platform-admin routes', async () => {
   const s = await h.login(h.USERS.john);
   assert.equal((await s.get('/admin')).status, 403);
   assert.equal((await s.get('/health/deep')).status, 403);
   assert.equal((await s.post('/api/admin/clubs').send({ name: 'Hacked' })).status, 403);
 });
 
-test("A3: a club admin gets 403 on another club's records", async () => {
+test("a club admin gets 403 on another club's records", async () => {
   const aws = await h.login(h.USERS.aws); // admin of club 2 only
   assert.equal((await aws.get('/manage/1')).status, 403);
   assert.equal((await aws.patch('/api/events/1').send({ status: 'cancelled' })).status, 403);
@@ -41,7 +41,7 @@ test('CSRF: state-changing APIs accept only application/json', async () => {
   assert.equal(res.status, 415);
 });
 
-test('E1: draft events are hidden from students but visible to their committee', async () => {
+test('draft events are hidden from students but visible to their committee', async () => {
   const s = await h.login(h.USERS.john);
   assert.equal((await s.get('/events/5')).status, 404);
   const home = await s.get('/?tab=all');
@@ -50,7 +50,7 @@ test('E1: draft events are hidden from students but visible to their committee',
   assert.equal((await admin.get('/events/5')).status, 200);
 });
 
-test('E1: create a draft, then publish it', async () => {
+test('create a draft, then publish it', async () => {
   const admin = await h.login(h.USERS.sacc);
   const created = await admin.post('/api/clubs/1/events').send({
     title: 'Zine Making', description: 'Cut, paste, photocopy.', venue: 'Art Room', startTime: '2031-03-01T14:00', capacity: 12,
@@ -64,7 +64,7 @@ test('E1: create a draft, then publish it', async () => {
   assert.equal((await anon.get(`/events/${id}`)).status, 200);
 });
 
-test('H1: /health is 200 without the database; /health/deep reports both dependencies', async () => {
+test('/health is 200 without the database; /health/deep reports both dependencies', async () => {
   const res = await h.request(app).get('/health');
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, { status: 'ok' });

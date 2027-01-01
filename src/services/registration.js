@@ -18,7 +18,7 @@ async function register(eventId, userId) {
 
     const [[mine]] = await conn.query(
       'SELECT id, status, ticket_code FROM registrations WHERE event_id = ? AND user_id = ?', [eventId, userId]);
-    if (mine && mine.status === 'registered') return { id: mine.id, ticket_code: mine.ticket_code, existing: true }; // E3
+    if (mine && mine.status === 'registered') return { id: mine.id, ticket_code: mine.ticket_code, existing: true };
 
     const [[{ taken }]] = await conn.query(
       "SELECT COUNT(*) AS taken FROM registrations WHERE event_id = ? AND status = 'registered'", [eventId]);

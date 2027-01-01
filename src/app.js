@@ -66,7 +66,7 @@ function createApp() {
     crossOriginEmbedderPolicy: false,
   }));
 
-  // /health answers before anything touches the database (H1).
+  // /health answers before anything touches the database.
   app.use(require('./routes/health').basic);
 
   app.use('/static', express.static(path.join(__dirname, '..', 'public'), { maxAge: config.isProd ? '1h' : 0 }));

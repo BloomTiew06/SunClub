@@ -1,4 +1,4 @@
-// Presigned upload flow (spec section 8):
+// Presigned upload flow:
 // 1 ask the server for a presigned POST, 2 post the file straight to S3 with progress,
 // 3 call the record's confirm route, which checks the file with HeadObject before saving the key.
 (function () {

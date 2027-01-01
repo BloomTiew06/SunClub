@@ -1,5 +1,5 @@
 'use strict';
-// E2 proof: many students register for the same event at the same moment, across instances.
+// Overbooking test: many students register for the same event at the same moment, across instances.
 // Usage: node scripts/concurrency-test.js --event 12 --users 200 --base http://alb-dns-name [--base http://second]
 // Logs in loadtest1..N (from seed-loadtest-users.js), then fires every registration at once,
 // alternating between the base URLs. Run it 3 times (re-running the seed script in between).

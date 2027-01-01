@@ -13,7 +13,7 @@ const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
 // Only same-site relative paths are allowed as the post-login destination.
 const safeNext = (n) => (typeof n === 'string' && /^\/(?!\/)[^\s\\]*$/.test(n) ? n : '/');
 
-// P1-4: simple per-instance login limit, 10 failed attempts per 15 minutes per IP and email.
+// Simple per-instance login limit, 10 failed attempts per 15 minutes per IP and email.
 const attempts = new Map();
 const WINDOW = 15 * 60 * 1000;
 const LIMIT = 10;

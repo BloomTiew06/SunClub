@@ -12,7 +12,7 @@ async function findById(id) {
      WHERE o.id = ?`, [id]);
 }
 
-// Returns { order, isOwner, isAdmin }. The order owner or that club's admins only (F1).
+// Returns { order, isOwner, isAdmin }. The order owner or that club's admins only.
 async function loadForUser(id, user) {
   const order = await findById(id);
   if (!order) throw notFound('Order not found.');
@@ -22,7 +22,7 @@ async function loadForUser(id, user) {
   return { order, isOwner, isAdmin };
 }
 
-// Total is always calculated here from the stored price, never taken from the browser (M2).
+// Total is always calculated here from the stored price, never taken from the browser.
 async function place(itemId, userId, { size, quantity }) {
   const item = await db.one('SELECT id, price, sizes, open_until FROM merch_items WHERE id = ?', [itemId]);
   if (!item) throw notFound('This item does not exist or was removed.');

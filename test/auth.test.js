@@ -7,7 +7,7 @@ let app;
 before(async () => { app = await h.setup(); });
 after(h.teardown);
 
-test('A1: sign up stores a lowercased, unique email and sets the login cookie', async () => {
+test('sign up stores a lowercased, unique email and sets the login cookie', async () => {
   const res = await h.request(app).post('/api/auth/signup').send({ name: 'New Student', email: '  New.Student@Example.com ', password: 'longenough' });
   assert.equal(res.status, 201);
   assert.equal(res.body.user.email, 'new.student@example.com');
@@ -22,14 +22,14 @@ test('A1: sign up stores a lowercased, unique email and sets the login cookie', 
   assert.equal(dup.body.error.code, 'EMAIL_TAKEN');
 });
 
-test('A1: passwords under 8 characters are refused', async () => {
+test('passwords under 8 characters are refused', async () => {
   const res = await h.request(app).post('/api/auth/signup').send({ name: 'Short', email: 'short@example.com', password: '1234567' });
   assert.equal(res.status, 400);
   assert.equal(res.body.error.code, 'VALIDATION_FAILED');
   assert.match(res.body.error.message, /^Password: /);
 });
 
-test('A1: a wrong password and an unknown email give the same message', async () => {
+test('a wrong password and an unknown email give the same message', async () => {
   const a = await h.request(app).post('/api/auth/login').send({ email: h.USERS.john, password: 'wrong-password' });
   const b = await h.request(app).post('/api/auth/login').send({ email: 'nobody@example.com', password: 'wrong-password' });
   assert.equal(a.status, 401);
@@ -37,7 +37,7 @@ test('A1: a wrong password and an unknown email give the same message', async ()
   assert.deepEqual(a.body.error.message, b.body.error.message);
 });
 
-test('A2: a login cookie from one instance works on another (shared secret, no server-side session)', async () => {
+test('a login cookie from one instance works on another (shared secret, no server-side session)', async () => {
   const res = await h.request(app).post('/api/auth/login').send({ email: h.USERS.john, password: 'sunclub123' });
   const cookie = res.headers['set-cookie'][0].split(';')[0];
   const otherInstance = require('../src/app').createApp();

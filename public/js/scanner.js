@@ -1,4 +1,4 @@
-// Committee check-in (P1-1) and merch pickup (P1-3).
+// Event check-in and merch pickup scanner for club admins.
 // Live camera needs HTTPS (or localhost). On the HTTP-only ALB, it falls back to
 // scanning a photo taken with the phone camera, and typing the code always works.
 (function () {

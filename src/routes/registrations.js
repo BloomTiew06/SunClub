@@ -8,7 +8,7 @@ const registration = require('../services/registration');
 
 const router = express.Router();
 
-// E2, E3, E4: register inside the locked transaction; registering twice returns the same ticket.
+// Register inside the locked transaction; registering twice returns the same ticket.
 router.post('/api/events/:id/registration', requireAuth, async (req, res) => {
   assertPersonalAccount(req.user, 'register for events');
   const reg = await registration.register(idParam(req), req.user.id);
@@ -17,7 +17,7 @@ router.post('/api/events/:id/registration', requireAuth, async (req, res) => {
   });
 });
 
-// E5: cancel before the start time; the seat becomes available again.
+// Cancel before the start time; the seat becomes available again.
 router.delete('/api/events/:id/registration', requireAuth, async (req, res) => {
   await registration.cancel(idParam(req), req.user.id);
   res.json({ ok: true });

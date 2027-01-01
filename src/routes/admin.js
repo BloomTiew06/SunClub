@@ -23,7 +23,7 @@ router.get('/admin', admin, async (req, res) => {
   res.render('admin/index', { title: 'Platform admin', clubs, users, active: 'clubs' });
 });
 
-// H1: deep health page. Renders even when the database is down.
+// Deep health page. Renders even when the database is down.
 router.get('/admin/health', admin, async (req, res) => {
   res.render('admin/health', { title: 'System health', result: await deepCheck(), active: 'health' });
 });
