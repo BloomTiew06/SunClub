@@ -6,7 +6,7 @@ Everything needed to run SunClub in an AWS Academy Learner Lab (us-east-1).
 | --- | --- |
 | `network-compute.yaml` | VPC, subnets, security groups, load balancer, launch template, Auto Scaling group |
 | `data-storage.yaml` | RDS MySQL, S3 files bucket, log group |
-| `monitoring.yaml` | SNS alerts, four alarms, CloudWatch dashboard |
+| `monitoring.yaml` | SNS alerts, five alarms, CloudWatch dashboard |
 | `deploy-data.sh` | Creates the secrets, then `data-storage.yaml` |
 | `session-start.sh`, `session-end.sh` | Turn the stack on and off to save credit |
 | `seed.sh` | Loads the demo data once |

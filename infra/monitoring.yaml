@@ -112,6 +112,35 @@ Resources:
       TreatMissingData: notBreaching
       AlarmActions: [!Ref AlertsTopic]
 
+  # Counts the login_failed and login_blocked lines written by src/routes/auth.js on every server.
+  LoginFailuresFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: /sunclub/app
+      FilterPattern: '{ ($.event = "login_failed") || ($.event = "login_blocked") }'
+      MetricTransformations:
+        - MetricNamespace: SunClub
+          MetricName: LoginFailures
+          MetricValue: '1'
+          DefaultValue: 0
+
+  LoginFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: sunclub-login-failures
+      AlarmDescription: 20 or more failed or blocked logins in 5 minutes, which may be someone guessing passwords
+      Namespace: SunClub
+      MetricName: LoginFailures
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 20
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
+      OKActions: [!Ref AlertsTopic]
+
+
   Dashboard:
     Type: AWS::CloudWatch::Dashboard
     Properties:
